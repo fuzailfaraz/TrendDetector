@@ -16,3 +16,10 @@ import './slopegraph.js';
 import './multiples.js';
 import './trendmatrix.js';
 import './calendar.js';
+
+// Phase 4: dimensionality reduction (PCA, t-SNE)
+import './groups-phase4.js';
+import './scree.js';
+import './loadings.js';
+import './biplot.js';
+import './tsne.js';
