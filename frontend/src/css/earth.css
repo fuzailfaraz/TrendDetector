@@ -17,8 +17,8 @@
   transform: translate3d(0, var(--earth-py, 0px), 0);
 }
 
-.earth-bg.is-home { --earth-opacity: 0.45; }
-.earth-bg:not(.is-home) { --earth-opacity: 0.35; }
+.earth-bg.is-home { --earth-opacity: 0.72; }
+.earth-bg:not(.is-home) { --earth-opacity: 0.6; }
 
 .earth-stage {
   position: absolute;
@@ -33,8 +33,8 @@
               right 1s var(--ease-in-out), bottom 1s var(--ease-in-out);
 }
 
-.earth-bg.is-home .earth-stage { --earth-size: 82vmin; --earth-right: -10%; --earth-bottom: -26%; }
-.earth-bg:not(.is-home) .earth-stage { --earth-size: 40vmin; --earth-right: -6%; --earth-bottom: -10%; }
+.earth-bg.is-home .earth-stage { --earth-size: 96vmin; --earth-right: -8%; --earth-bottom: -16%; }
+.earth-bg:not(.is-home) .earth-stage { --earth-size: 66vmin; --earth-right: -6%; --earth-bottom: -10%; }
 
 .earth-stage canvas {
   display: block;
@@ -64,8 +64,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 60% at 78% 82%, transparent 0%, var(--bg-0) 72%),
-    linear-gradient(180deg, rgb(7 11 20 / 0.55) 0%, transparent 28%, transparent 55%, rgb(7 11 20 / 0.7) 100%),
+    radial-gradient(ellipse 90% 85% at 78% 75%, transparent 0%, transparent 35%, var(--bg-0) 85%),
+    linear-gradient(180deg, rgb(7 11 20 / 0.55) 0%, transparent 28%, transparent 55%, rgb(7 11 20 / 0.45) 100%),
     linear-gradient(90deg, rgb(7 11 20 / 0.75) 0%, transparent 42%, transparent 70%, rgb(7 11 20 / 0.35) 100%);
   pointer-events: none;
 }
@@ -95,7 +95,7 @@
   background-position: var(--css-earth-x, 0%) 50%;
   opacity: 0.85;
   filter: saturate(0.85) brightness(0.72);
-  animation: earth-css-spin 120s linear infinite;
+  animation: earth-css-spin 60s linear infinite;
   border-radius: 50%;
   mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 72%);
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 58%, transparent 72%);
@@ -139,10 +139,10 @@
 }
 
 @media (max-width: 767.98px) {
-  .earth-bg.is-home .earth-stage { --earth-size: 70vmin; --earth-right: -18%; --earth-bottom: -32%; }
-  .earth-bg:not(.is-home) .earth-stage { --earth-size: 36vmin; }
-  .earth-bg { --earth-opacity: 0.32; }
-  .earth-bg.is-home { --earth-opacity: 0.38; }
+  .earth-bg.is-home .earth-stage { --earth-size: 84vmin; --earth-right: -18%; --earth-bottom: -22%; }
+  .earth-bg:not(.is-home) .earth-stage { --earth-size: 48vmin; }
+  .earth-bg { --earth-opacity: 0.45; }
+  .earth-bg.is-home { --earth-opacity: 0.55; }
 }
 
 /* Paused / off / reduced-motion: static frame, no spin or pulse */

@@ -12,7 +12,8 @@
  * three.js: pinned CDN build (cdnjs) with SRI, loaded only when WebGL is used.
  */
 
-const THREE_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js';
+// three.js r160, vendored (same file and SRI as cdnjs) so the globe does not wait on a slow CDN.
+const THREE_SRC = new URL('../vendor/three.r160.min.js', import.meta.url).href;
 const THREE_SRI = 'sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O';
 const TEX_URL = new URL('../img/earth/earth-day.jpg', import.meta.url).href;
 
@@ -32,7 +33,7 @@ const PK = { lat: 30.4, lon: 69.3 }; // Pakistan focus centroid
 const STORE_KEY = 'td:earth-anim';
 const LERP = 0.09;
 const DEG = Math.PI / 180;
-const REV_PER_SEC = (Math.PI * 2) / 120; // 1 revolution / 120s
+const REV_PER_SEC = (Math.PI * 2) / 60; // 1 revolution / 60s
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -85,12 +86,14 @@ function loadScript() {
     const s = document.createElement('script');
     s.src = THREE_SRC;
     s.integrity = THREE_SRI;
-    s.crossOrigin = 'anonymous';
     s.onload = () => (window.THREE ? ok(window.THREE) : no(new Error('THREE missing')));
     s.onerror = () => no(new Error('three.js failed'));
     document.head.appendChild(s);
   });
 }
+
+/** Reject if p has not settled within ms, so a stalled download falls back to the CSS globe. */
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timed out')), ms))]);
 
 function latLonToRot(lat, lon) {
   // Face (lat,lon) toward +Z camera: yaw then pitch
@@ -253,7 +256,7 @@ function addMarkers(T, parent) {
 }
 
 async function buildWebGL() {
-  THREE = await loadScript();
+  THREE = await within(loadScript(), 10000);
   const T = THREE;
   const low = lowPower();
   const mobile = isMobile();
@@ -274,9 +277,9 @@ async function buildWebGL() {
   camera.position.z = 3.15;
 
   const loader = new T.TextureLoader();
-  const dayTex = await new Promise((ok, no) => {
+  const dayTex = await within(new Promise((ok, no) => {
     loader.load(TEX_URL, ok, undefined, no);
-  });
+  }), 10000);
   dayTex.colorSpace = T.SRGBColorSpace || T.sRGBEncoding;
   if (low) {
     dayTex.generateMipmaps = false;
