@@ -341,7 +341,7 @@ export function initUI(main) {
     setTimeout(() => root.classList.remove('nav-enter'), 800);
   }
 
-  // Ask button → mascot wiggle (micro-interaction; Phase 3 wiring kept here)
+  // Ask button → mascot wiggle (micro-interaction)
   const ask = document.getElementById('ask-btn');
   ask?.addEventListener('pointerenter', () => {
     const m = document.getElementById('mascot');

@@ -10,7 +10,7 @@
  *   labels, rounded dark tooltip, observed / trend / baseline series colours.
  * - Motion (presentation only): lines draw in left to right (900ms), tooltip
  *   fades and scales from 0.96 (120ms). Skipped under prefers-reduced-motion.
- * - Phase 5 (honesty + accessibility): solid zero baseline (a dashed rule reads
+ * - Honesty + accessibility: solid zero baseline (a dashed rule reads
  *   as a projection), the trend line carries a direct "per year" label, tick
  *   labels adapt their precision, a hover crosshair, and keyboard parity: the
  *   canvas is focusable, arrow keys step through months, and each step is
@@ -204,7 +204,7 @@ export class TrendChart {
     let fitEnd = null;
     if (this.olsResult && totalPts > 1) {
       const slope = this.olsResult.slope_per_year / scale;
-      // Phase 5 fix: evaluate the fitted line at the first and last month. stats.js fits against
+      // Evaluate the fitted line at the first and last month. stats.js fits against
       // calendar-year time (e.g. 2005.04), so the intercept is the value at year 0. The old code
       // drew intercept..intercept+20·slope, which put the raw-values trend line far off the plot,
       // and assumed a line centred on zero for anomalies.

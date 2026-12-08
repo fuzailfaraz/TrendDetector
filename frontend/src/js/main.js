@@ -540,7 +540,7 @@ function dataPage(params = {}) {
   if (go && want && ABOUT_SECTIONS.some((s) => s[0] === want)) setTimeout(() => go(want, false), 60);
 }
 const legacyAbout = () => location.replace(buildHash('data'));
-/* Old #/lab links land on the page that now holds that chart. */
+/* Older chart links land on the page that holds that chart. */
 const legacyLab = (p) => {
   const sel = { var: safeId(p.var) || undefined, city: safeId(p.city) || undefined };
   if (p.tab === 'honesty') return location.replace(buildHash('trends', { tab: 'explorer', ...sel }));

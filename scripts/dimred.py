@@ -1,4 +1,4 @@
-"""dimred.py - Phase 4: PCA and t-SNE of city-year pollution profiles.
+"""dimred.py - PCA and t-SNE of city-year pollution profiles.
 
 Shared by notebooks/04_pca_tsne.ipynb and scripts/build_dimred.py, so the notebook and the
 dashboard show exactly the same numbers.
@@ -24,7 +24,7 @@ VARS = [  # (column in the clean CSV, dashboard id, display name, unit)
 ]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-# Geographic groups used to colour the maps. This is the hypothesis from the proposal
+# Geographic groups used to colour the maps. This is the working hypothesis
 # ("do cities group by geography?"), not something the methods are told about.
 GROUPS = [
     ("punjab", "Punjab plains", ["Lahore", "Faisalabad", "Multan"]),

@@ -4,7 +4,7 @@
    clip-path where needed). Durations and easings come from the motion tokens.
    Behaviour hooks live in src/js/ui.js; `.motion` is set on <html> only when
    JS is running and the user has not asked for reduced motion.
-   Extends the Phase 6 system — do not duplicate elsewhere.
+   Extends the motion system — do not duplicate elsewhere.
    ========================================================================== */
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

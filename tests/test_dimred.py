@@ -1,4 +1,4 @@
-"""Phase 4 checks: frontend/data/dimred.json matches a fresh PCA run and is internally consistent.
+"""Similarity-map checks: frontend/data/dimred.json matches a fresh PCA run and is internally consistent.
 Run from the repo root: python tests/test_dimred.py  (needs pandas, numpy, scikit-learn)."""
 import json, os, sys
 import numpy as np

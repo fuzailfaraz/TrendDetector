@@ -5,7 +5,7 @@
  * and statistical significance.
  * Calm, professional styling with green primary and brown secondary.
  *
- * Phase 5 (honesty + accessibility):
+ * Honesty + accessibility:
  * - Evidence strength is encoded, not just direction: a significant trend gets a
  *   solid ring, a "caution" trend a dashed ring, and no-trend cities stay grey with
  *   a flat arrow, so a weak result no longer looks as loud as a strong one.

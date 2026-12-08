@@ -274,7 +274,7 @@ footer.site .earth-toggle .switch-label { white-space: nowrap; }
 .pin-wrap:focus-visible { outline: none; }
 .pin-wrap:focus-visible .pin { box-shadow: var(--ring); }
 .pin.is-selected { background: var(--c); color: var(--bg-0); }
-/* Phase 5: evidence strength. Caution-tier trends get a dashed ring so they never look as certain as a significant one. */
+/* Evidence strength. Caution-tier trends get a dashed ring so they never look as certain as a significant one. */
 .pin.pin-tier-caution { border-style: dashed; }
 .pin.pin-tier-no_trend { --c: var(--trend-flat); }
 .map-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--fs-xs); color: var(--text-2); }

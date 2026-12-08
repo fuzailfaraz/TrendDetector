@@ -29,21 +29,6 @@ The system is built **exclusively on verified real-world monthly observations** 
 
 ---
 
-## Insight charts
-
-D3.js charts on the same `frontend/data/series.json`, placed where they answer each page's question:
-
-- **Trends, Explorer**: "Don't be fooled by short windows" (any few years vs the full 20-year trend) and a year × month calendar heatmap. Both follow the explorer's variable and city.
-- **Trends, Ranked hotspots**: a city × variable trend matrix; click a cell to open that series.
-- **Compare**: a slopegraph of start vs end of the record (click a line to add that city), box/violin plots for all eight cities, and "Cities with similar air profiles" (PCA map, t-SNE groups, and how the map is built).
-- **Pollution**: how often PM2.5 breaks the WHO guideline (ECDF with a movable threshold), a year-by-year dust/smog/NO₂ bubble chart, and what drives bad-air months (correlations, rain vs pollution, parallel coordinates).
-
-Every chart has a data-written "What this shows" takeaway, a hover tooltip and a "Show the numbers" table. D3 v7.9.0 is vendored in `frontend/src/vendor/` so it works offline. Old `#/lab` links redirect to the matching page.
-
-**Adding a chart:** create `frontend/src/js/insights/charts/<name>.js` that calls `registerChart({ id, title, question, uses, render(el, ctx) })`, import it in `frontend/src/js/insights/charts/index.js`, and place it on a page with `mountInsights(host, [{ id, title, lead }], { var, city })` in `main.js`. Shared statistics live in `frontend/src/js/insights/data.js` and the chart kit in `kit.js`; colour roles are in `frontend/src/css/insights.css`. Tests: `node tests/test_insights_stats.mjs` and `node tests/test_insights_compare.mjs`.
-
----
-
 ## 🚀 Key Features
 
 ### 1. Earth Detective Investigation Flow ("What do you want to investigate?")
@@ -96,6 +81,19 @@ One-click toggle translating statistical terms into plain language:
 - Strictly constrained to the 4 variables and 8 cities of the dataset.
 - Rejects out-of-scope inquiries with an explanation of data boundaries.
 - Adheres to non-causal language guidelines (a trend does not prove a single cause or guarantee future continuation).
+
+### 9. Charts That Answer Questions
+
+D3.js charts on the same `frontend/data/series.json`, placed where they answer each page's question:
+
+- **Trends, Explorer**: "Don't be fooled by short windows" (any few years vs the full 20-year trend) and a year × month calendar heatmap. Both follow the explorer's variable and city.
+- **Trends, Ranked hotspots**: a city × variable trend matrix; click a cell to open that series.
+- **Compare**: a slopegraph of start vs end of the record (click a line to add that city), box/violin plots for all eight cities, and "Cities with similar air profiles" (PCA map, t-SNE groups, and how the map is built).
+- **Pollution**: how often PM2.5 breaks the WHO guideline (ECDF with a movable threshold), a year-by-year dust/smog/NO₂ bubble chart, and what drives bad-air months (correlations, rain vs pollution, parallel coordinates).
+
+Every chart has a data-written "What this shows" takeaway, a hover tooltip and a "Show the numbers" table. D3 v7.9.0 is vendored in `frontend/src/vendor/` so it works offline.
+
+**Adding a chart:** create `frontend/src/js/insights/charts/<name>.js` that calls `registerChart({ id, title, question, uses, render(el, ctx) })`, import it in `frontend/src/js/insights/charts/index.js`, and place it on a page with `mountInsights(host, [{ id, title, lead }], { var, city })` in `main.js`. Shared statistics live in `frontend/src/js/insights/data.js` and the chart kit in `kit.js`; colour roles are in `frontend/src/css/insights.css`. Tests: `node tests/test_insights_stats.mjs` and `node tests/test_insights_compare.mjs`.
 
 ---
 

@@ -169,7 +169,7 @@ class PollutionIndexView {
   }
 
   /**
-   * Seasonal heatmap (Phase 5 redesign). Was: five air-quality category hues, then faded with an
+   * Seasonal heatmap (redesigned for honesty and accessibility). Was: five air-quality category hues, then faded with an
    * opacity ramp, so one cell carried two encodings and dark text sat on dark, faded cells.
    * Now: one sequential amber ramp (dark = low, bright = high) mixed in OKLab between two tokens,
    * a 0-to-max scale legend, cell ink chosen for 4.5:1 contrast, and real table markup, so the

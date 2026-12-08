@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""build_dimred.py - Phase 4: export PCA and t-SNE results for the dashboard Lab.
+"""build_dimred.py - export PCA and t-SNE results for the similar-air-profiles maps.
 
-Reads  data/processed/pk_city_monthly_clean.csv  (Phase 1 output)
+Reads  data/processed/pk_city_monthly_clean.csv  (output of 01_data_preparation.ipynb)
 Writes frontend/data/dimred.json
 
 Run from the repo root:  python scripts/build_dimred.py

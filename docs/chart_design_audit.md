@@ -1,8 +1,7 @@
-# Phase 5: Design audit and redesign (honest and accessible charts)
+# Chart design audit (honest and accessible charts)
 
-CS-366 Data Visualization, Trend Detector. This note covers the dashboard charts that existed before
-the project started (the Explorer time series, the city trend map and the Pollution Index seasonal
-heatmap) and the new honest-visualization demo in the Lab. For each chart it lists the problem, the
+Trend Detector. This note covers the core dashboard charts (the Explorer time series, the city trend map and the Pollution Index seasonal
+heatmap) and the "Don't be fooled by short windows" chart in the Explorer. For each chart it lists the problem, the
 principle it broke and the change made. Palettes were checked with a colour-vision validator using
 OKLab ΔE (×100) under protan, deutan and tritan simulation, and WCAG contrast against the card surface `#141C30`.
 
@@ -36,9 +35,9 @@ OKLab ΔE (×100) under protan, deutan and tritan simulation, and WCAG contrast 
 | `role="img"` on a grid of spans, so screen readers got one sentence and none of the 96 values. | Table view | The heatmap is now a real `<table>` with a caption and row and column headers, so it doubles as its own data table. |
 | (Same section) The trend chart's tooltip coloured each city's dot by air-quality category instead of by the city's line colour. | Colour follows the entity | The tooltip key uses the line colour. The category is shown as text. |
 
-## 4. New: honest-visualization demo (Lab → "Honest charts")
+## 4. "Don't be fooled by short windows" (Trends, Explorer)
 
-`src/js/lab/charts/honest-window.js`, one file registered through the Lab registry.
+`src/js/insights/charts/honest-window.js`, shown under the Explorer chart for the same variable and city.
 
 - **Left panel, "What a persuasive chart shows":** only the chosen years, with the y-axis zoomed to
   their range: the two most common ways a trend chart misleads.
@@ -59,7 +58,7 @@ OKLab ΔE (×100) under protan, deutan and tritan simulation, and WCAG contrast 
 
 - The 8-city palette (`--chart-1…8`) fails the normal-vision floor between `--chart-7` and
   `--chart-6` (ΔE 12.4). No eight hues pass every pair, so the Compare page caps the selection at 4
-  cities and adds line dashes as a second encoding. Phase 3 should keep that cap.
+  cities and adds line dashes as a second encoding. New charts should keep that cap.
 - The Pollution Index trend canvas has no keyboard reading yet. Its values are in the peaks/dips
   lists and the ranking.
 - The map could not be rendered in the automated check (the tile/CDN host was blocked in the test
