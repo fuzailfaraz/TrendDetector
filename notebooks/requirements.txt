@@ -1,0 +1,10 @@
+# Notebook dependencies (Phase 1 data preparation)
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+jupyter
+# Only needed to rebuild the dataset from NASA (RUN_ACQUISITION = True):
+# earthaccess
+# xarray
+# h5netcdf
+# dask
