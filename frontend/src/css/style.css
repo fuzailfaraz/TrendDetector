@@ -154,11 +154,13 @@ main:focus { outline: none; }
 .chart-card .head small { color: var(--text-3); }
 .chart-box { position: relative; aspect-ratio: 4 / 3; min-height: 240px; max-height: 460px; width: 100%; border-radius: var(--r-sm); overflow: hidden; }
 .chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-box canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--r-sm); }
 @media (min-width: 768px) { .chart-box { aspect-ratio: 16 / 9; } }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--gap); font-size: var(--fs-sm); color: var(--text-2); margin-top: var(--space-3); }
 .legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .legend i { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--c); border-radius: 2px; }
 .legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+.l-base i { border-top-width: 1px; }
 .legend i.dot { border-top-style: dotted; }
 .l-obs { --c: var(--chart-obs); } .l-fit { --c: var(--chart-fit); } .l-base { --c: var(--chart-base); }
 .line-1 { --c: var(--chart-1); } .line-2 { --c: var(--chart-2); } .line-3 { --c: var(--chart-3); } .line-4 { --c: var(--chart-4); }

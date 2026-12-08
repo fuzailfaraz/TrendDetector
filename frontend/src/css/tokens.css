@@ -71,6 +71,13 @@
   --chart-base: var(--text-3);    /* zero / baseline */
   --grid: #1E2842;                /* muted gridlines */
 
+  /* ---- Sequential heat (seasonal heatmap). One amber hue, dark = low, bright = high, mixed in OKLab.
+     Cell ink switches at 47.5% of the scale, where white and black text both clear 4.5:1. ---- */
+  --heat-lo: #3A2A12;
+  --heat-hi: #FFC870;
+  --heat-ink-on-dark: #FFFFFF;
+  --heat-ink-on-light: #000000;
+
   /* ---- Mascot (original SVG, see src/js/mascot.js) ---- */
   --mascot-shell: #EEF2FB;
   --mascot-shade: #B4BFD6;

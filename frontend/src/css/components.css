@@ -274,6 +274,15 @@ footer.site .earth-toggle .switch-label { white-space: nowrap; }
 .pin-wrap:focus-visible { outline: none; }
 .pin-wrap:focus-visible .pin { box-shadow: var(--ring); }
 .pin.is-selected { background: var(--c); color: var(--bg-0); }
+/* Phase 5: evidence strength. Caution-tier trends get a dashed ring so they never look as certain as a significant one. */
+.pin.pin-tier-caution { border-style: dashed; }
+.pin.pin-tier-no_trend { --c: var(--trend-flat); }
+.map-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--fs-xs); color: var(--text-2); }
+.map-legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.map-legend small { flex-basis: 100%; color: var(--text-3); line-height: 1.5; }
+.pin-key { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 0.75rem/1 var(--font-body); font-style: normal; border: 2px solid var(--trend-flat); color: var(--trend-flat); }
+.pin-key-sig, .pin-key-caution { border-color: var(--text); color: var(--text); }
+.pin-key-caution { border-style: dashed; }
 .pin.is-selected::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; animation: pin-ring 2s var(--ease-out) infinite; }
 .leaflet-tooltip.map-tooltip { background: var(--bg-1); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-sm); box-shadow: var(--shadow-2); font: 400 var(--fs-xs)/1.4 var(--font-body); padding: 6px 10px; }
 .leaflet-tooltip.map-tooltip::before { display: none; }

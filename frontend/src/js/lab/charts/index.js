@@ -23,3 +23,5 @@ import './scree.js';
 import './loadings.js';
 import './biplot.js';
 import './tsne.js';
+
+import './honest-window.js';   // Phase 5: adds the "Honest charts" tab
