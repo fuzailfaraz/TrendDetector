@@ -21,6 +21,12 @@
   --lab-div-neg: #2F6BD0;       /* r = −1 */
   --lab-div-mid: #353B4A;       /* r = 0, neutral grey */
   --lab-div-pos: #D04848;       /* r = +1 */
+
+  /* Phase 4 region groups (PCA / t-SNE maps), each paired with a marker shape and direct city labels.
+     Validated --pairs all, dark, on --bg-2: CVD ΔE ≥ 11.1, normal-vision ΔE ≥ 21.1, all ≥ 3:1. */
+  --lab-group-1: #9887EF;       /* Punjab plains, circle */
+  --lab-group-2: #00A888;       /* North (Potohar & KP), square */
+  --lab-group-3: #D28E05;       /* Sindh & Balochistan, triangle */
 }
 
 .lab-filters { display: grid; gap: var(--space-3) var(--gap); align-items: end; margin-bottom: var(--space-6); }
@@ -100,6 +106,13 @@ button.lab-legend-item[aria-pressed="false"] { opacity: 0.45; text-decoration: l
 .lab-table summary:hover { color: var(--text); }
 .lab-table[open] summary { margin-bottom: var(--space-2); }
 .lab-table caption { text-align: left; padding: var(--space-2) var(--space-3); font-size: var(--fs-xs); color: var(--text-3); }
+
+/* Phase 4: PCA and t-SNE maps */
+.lab-city-labels text, .lab-arrow-label { font: 600 12px var(--font-body); fill: var(--text); pointer-events: none; }
+.lab-arrow-label { font-size: 11px; font-weight: 500; fill: var(--text-2); }
+.lab-halo { stroke: var(--bg-2); stroke-width: 4px; stroke-linejoin: round; fill: var(--bg-2); }
+.lab-key-arrow { width: 18px; height: 0; border-top: 1.5px solid var(--text); background: none; position: relative; }
+.lab-key-arrow::after { content: ''; position: absolute; right: -2px; top: -4.5px; border: 4px solid transparent; border-left: 6px solid var(--text); border-right: 0; }
 
 @media (forced-colors: active) {
   .lab-key, .lab-tip-key { forced-color-adjust: none; }

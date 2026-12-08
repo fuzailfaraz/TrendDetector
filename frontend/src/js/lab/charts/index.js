@@ -7,3 +7,9 @@ import './histogram.js';
 import './ecdf.js';
 import './scatter.js';
 import './correlation.js';
+// Phase 4: dimensionality reduction (PCA, t-SNE)
+import './groups-phase4.js';
+import './scree.js';
+import './loadings.js';
+import './biplot.js';
+import './tsne.js';
