@@ -1,17 +1,15 @@
 /**
- * Honest-visualization demo: a cherry-picked time window against the full 20-year record.
- * Course topic: honest vs misleading visualization (Phase 5).
+ * "Don't be fooled by short windows": a cherry-picked span of years against the full 20-year record.
  *
  * Left panel: what a chart built to persuade shows (only the chosen years, y-axis zoomed to them).
  * Right panel: the same months inside the full record, on an axis that keeps zero, with both
  * least-squares slopes. The reader can pick any window, jump to the steepest rise or fall, and
  * switch the axis zoom off to see how much of the drama came from the axis alone.
  */
-import { registerChart, registerGroup } from '../registry.js';
+import { registerChart } from '../registry.js';
 import { linreg, seasonalAnomalies } from '../data.js';
 import { tok } from '../../theme.js';
 
-registerGroup({ id: 'honesty', label: 'Honest charts', blurb: 'The same data can tell opposite stories. Pick a short window of years and compare it with the full 20-year record.' });
 
 const opt = { len: 3, start: null, preset: 'rise', mode: 'raw', zoom: true };
 const LENS = [[2, '2 years'], [3, '3 years'], [5, '5 years']];
@@ -36,8 +34,6 @@ function extremeStart(pts, years, len, kind) {
 
 registerChart({
   id: 'honest-window',
-  group: 'honesty',
-  order: 10,
   wide: true,
   title: 'Is the trend real, or is it the window?',
   question: 'Two charts of the same months: a short window drawn to impress, and the full 20-year record with both trend lines.',
@@ -54,8 +50,8 @@ registerChart({
     opt.start = Math.max(years[0], Math.min(opt.start ?? years[0], years[1] - opt.len + 1));
 
     /* ---------- controls (one row above the chart) ---------- */
-    const row = document.createElement('div'); row.className = 'lab-opts-row';
-    const presets = document.createElement('div'); presets.className = 'lab-seg'; presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Jump to a window');
+    const row = document.createElement('div'); row.className = 'viz-opts-row';
+    const presets = document.createElement('div'); presets.className = 'viz-seg'; presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Jump to a window');
     [['rise', 'Steepest rise'], ['fall', 'Steepest fall']].forEach(([k, label]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', String(opt.preset === k));
       b.addEventListener('click', () => { opt.preset = k; rerender(); }); presets.appendChild(b);
@@ -67,7 +63,7 @@ registerChart({
       presets,
       kit.segmented('Values', [['raw', 'Monthly values'], ['anom', 'Seasonal anomalies']], opt.mode, (m) => { opt.mode = m; rerender(); }),
     );
-    const zoom = document.createElement('label'); zoom.className = 'lab-check';
+    const zoom = document.createElement('label'); zoom.className = 'viz-check';
     zoom.innerHTML = `<input type="checkbox" ${opt.zoom ? 'checked' : ''}> Zoom the left chart's y-axis to the window`;
     zoom.querySelector('input').addEventListener('change', (e) => { opt.zoom = e.target.checked; if (lastW) draw(lastW); });
     row.appendChild(zoom);
@@ -98,13 +94,13 @@ registerChart({
     let lastW = 0;
     const draw = (width) => {
       lastW = width;
-      const c = kit.colors(), col = { win: tok('--lab-honest-window'), wfit: tok('--lab-honest-wfit'), ffit: tok('--lab-honest-ffit') };
+      const c = kit.colors(), col = { win: tok('--viz-honest-window'), wfit: tok('--viz-honest-wfit'), ffit: tok('--viz-honest-ffit') };
       const stack = width < 720, gap = 32;
       const pw = stack ? width : (width - gap) / 2, ph = Math.max(240, Math.min(320, pw * 0.62));
       const margin = { t: 48, r: 74, b: 34, l: 52 };
       const H = stack ? ph * 2 + gap : ph;
       el.replaceChildren();
-      const svg = d3.select(el).append('svg').attr('class', 'lab-svg').attr('width', width).attr('height', H).attr('viewBox', `0 0 ${width} ${H}`)
+      const svg = d3.select(el).append('svg').attr('class', 'viz-svg').attr('width', width).attr('height', H).attr('viewBox', `0 0 ${width} ${H}`)
         .attr('role', 'img').attr('aria-label', `Left: ${what} in ${r.name}, ${opt.start}–${wEnd} only. Right: the full ${years[0]}–${years[1]} record with the window shaded. Values are in the table below.`);
       const iw = pw - margin.l - margin.r, ih = ph - margin.t - margin.b;
 
@@ -118,14 +114,14 @@ registerChart({
 
       const panel = (i, title, sub) => {
         const g = svg.append('g').attr('transform', `translate(${stack ? margin.l : i * (pw + gap) + margin.l},${(stack ? i * (ph + gap) : 0) + margin.t})`);
-        g.append('text').attr('class', 'lab-panel-title').attr('x', -margin.l + 4).attr('y', -30).text(title);
-        g.append('text').attr('class', 'lab-panel-sub').attr('x', -margin.l + 4).attr('y', -16).text(sub);
+        g.append('text').attr('class', 'viz-panel-title').attr('x', -margin.l + 4).attr('y', -30).text(title);
+        g.append('text').attr('class', 'viz-panel-sub').attr('x', -margin.l + 4).attr('y', -16).text(sub);
         return g;
       };
       const axes = (g, x, y, yearsTicks) => {
         kit.axis(g.append('g'), d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8), { grid: { attr: 'x2', len: iw }, keepDomain: false });
         kit.axis(g.append('g').attr('transform', `translate(0,${ih})`), d3.axisBottom(x).tickValues(yearsTicks).tickFormat(d3.format('d')).tickSizeOuter(0));
-        if (y.domain()[0] < 0 && y.domain()[1] > 0) g.append('line').attr('class', 'lab-zero').attr('x1', 0).attr('x2', iw).attr('y1', y(0)).attr('y2', y(0));
+        if (y.domain()[0] < 0 && y.domain()[1] > 0) g.append('line').attr('class', 'viz-zero').attr('x1', 0).attr('x2', iw).attr('y1', y(0)).attr('y2', y(0));
       };
       const line = (x, y) => d3.line().defined((p) => Number.isFinite(p.y)).x((p) => x(p.t)).y((p) => y(p.y));
       const clip = (g, id) => { g.append('clipPath').attr('id', id).append('rect').attr('width', iw).attr('height', ih); return g.append('g').attr('clip-path', `url(#${id})`); };
@@ -138,7 +134,7 @@ registerChart({
       const endLabels = (g, items) => {   // direct labels at line ends, nudged apart, in text ink
         items.sort((a, b) => a.y - b.y);
         for (let i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < 14) items[i].y = items[i - 1].y + 14;
-        items.forEach((it) => g.append('text').attr('class', 'lab-end-label').attr('x', it.x + 6).attr('y', it.y + 4).text(it.label));
+        items.forEach((it) => g.append('text').attr('class', 'viz-end-label').attr('x', it.x + 6).attr('y', it.y + 4).text(it.label));
       };
 
       // Left: the cherry-picked chart
@@ -150,7 +146,7 @@ registerChart({
       // Right: the honest chart
       const gR = panel(1, 'The full record', `${years[0]}–${years[1]}, y-axis from zero`);
       axes(gR, xFull, yFull, d3.range(years[0], years[1] + 1, 5));
-      gR.append('rect').attr('class', 'lab-window-band').attr('x', xFull(opt.start)).attr('width', xFull(wEnd + 1) - xFull(opt.start)).attr('y', 0).attr('height', ih);
+      gR.append('rect').attr('class', 'viz-window-band').attr('x', xFull(opt.start)).attr('width', xFull(wEnd + 1) - xFull(opt.start)).attr('y', 0).attr('height', ih);
       gR.append('path').datum(pts).attr('d', line(xFull, yFull)).attr('stroke', c.muted).attr('stroke-width', 1.25).attr('fill', 'none');
       gR.append('path').datum(win.pts).attr('d', line(xFull, yFull)).attr('stroke', col.win).attr('stroke-width', 1.5).attr('fill', 'none');
       const ends = [fitLine(gR, xFull, yFull, full, years[0], years[1] + 1, col.ffit, `${sign(full.slope)}/yr`)];
@@ -159,7 +155,7 @@ registerChart({
 
       // Hover + keyboard: crosshair and tooltip on the full-record panel
       const ring = gR.append('circle').attr('r', 5).attr('fill', col.win).attr('stroke', c.surface).attr('stroke-width', 2).style('display', 'none');
-      const cross = gR.append('line').attr('class', 'lab-cross').attr('y1', 0).attr('y2', ih).style('display', 'none');
+      const cross = gR.append('line').attr('class', 'viz-cross').attr('y1', 0).attr('y2', ih).style('display', 'none');
       let idx = -1;
       const show = (i, evt) => {
         idx = Math.max(0, Math.min(pts.length - 1, i)); const p = pts[idx];
@@ -173,7 +169,7 @@ registerChart({
       };
       const hide = () => { idx = -1; ring.style('display', 'none'); cross.style('display', 'none'); kit.hideTip(); };
       const bis = d3.bisector((p) => p.t).center;
-      gR.append('rect').attr('class', 'lab-hit').attr('width', iw).attr('height', ih).attr('tabindex', 0).attr('role', 'img')
+      gR.append('rect').attr('class', 'viz-hit').attr('width', iw).attr('height', ih).attr('tabindex', 0).attr('role', 'img')
         .attr('aria-label', `Full record of ${what}. Use the left and right arrow keys to read months.`)
         .on('pointermove', (e) => show(bis(pts, xFull.invert(d3.pointer(e)[0])), e))
         .on('pointerleave', hide).on('blur', hide)

@@ -1,5 +1,5 @@
 /**
- * Data Visualization Lab: data shaping and small statistics helpers.
+ * Insight charts: data shaping and small statistics helpers.
  * Pure functions only (no DOM, no D3), so they run in Node tests too.
  * Everything here works on the real series.json; nothing is simulated.
  */

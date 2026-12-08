@@ -1,7 +1,6 @@
 /**
  * t-SNE map of the 160 city-years, at four perplexities, with the PCA map's trustworthiness for comparison.
  * Hovering a dot draws lines to its 3 nearest city-years in the full 48-D space, so readers can check what the map keeps.
- * Course topic: dimensionality reduction (t-SNE), and its limits.
  */
 import { registerChart } from '../registry.js';
 import { withDimred, groupIndex, groupSymbols, cityLabels, groupLegendItems, pointTip } from '../dimred.js';
@@ -10,8 +9,6 @@ const opt = { p: '30' };
 
 registerChart({
   id: 'tsne-map',
-  group: 'similarity',
-  order: 40,
   wide: true,
   title: 'Do natural groups appear that PCA cannot separate?',
   question: 't-SNE map of city-year profiles. t-SNE keeps neighbours together but bends distances, so read clusters, not gaps. Try each perplexity: what stays the same is real.',
@@ -54,7 +51,7 @@ registerChart({
         const del = d3.Delaunay.from(P, x, y);
         const ring = g.append('circle').attr('r', 8).attr('fill', 'none').attr('stroke', c.text).attr('stroke-width', 2).style('display', 'none');
         const clear = () => { ring.style('display', 'none'); nnLayer.selectAll('*').remove(); kit.hideTip(); };
-        g.append('rect').attr('class', 'lab-hit').attr('width', iw).attr('height', ih)
+        g.append('rect').attr('class', 'viz-hit').attr('width', iw).attr('height', ih)
           .on('pointermove', (e) => {
             const [px, py] = d3.pointer(e), d = P[del.find(px, py)];
             if (!d || Math.hypot(x(d) - px, y(d) - py) > 40) return clear();
@@ -66,7 +63,7 @@ registerChart({
           .on('pointerleave', clear);
 
         el.appendChild(kit.legend(groupLegendItems(data, c), { label: 'Regions' }));
-        const note = document.createElement('p'); note.className = 'lab-legend-note';
+        const note = document.createElement('p'); note.className = 'viz-legend-note';
         note.textContent = `Outlined dots: ${city.name} (${fp.length} years). No axes: t-SNE positions have no units. Dashed lines on hover: nearest city-years in all 48 dimensions.`;
         el.appendChild(note);
       };

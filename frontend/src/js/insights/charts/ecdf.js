@@ -1,7 +1,6 @@
 /**
  * ECDF per city with WHO PM2.5 reference lines and a movable threshold.
  * Read: at any x, the line height is the share of months at or below x; 1 − height is the share above.
- * Course topic: univariate analysis. Pre-attentive: focus city highlighted, the rest muted.
  */
 import { registerChart } from '../registry.js';
 import { ecdf, shareAbove, quantileSorted, finite, WHO_PM25_ANNUAL, WHO_PM25_24H } from '../data.js';
@@ -10,8 +9,6 @@ const thresholds = {};   // per variable, remembered while the page is open
 
 registerChart({
   id: 'ecdf',
-  group: 'univariate',
-  order: 30,
   title: 'In what share of months was a limit exceeded?',
   question: 'Empirical cumulative distribution (ECDF) per city, with the WHO PM2.5 guidelines as reference lines.',
   uses: ['var', 'city'],
@@ -27,8 +24,8 @@ registerChart({
     let t = thresholds[v.id] ?? (v.id === 'pm25' ? WHO_PM25_ANNUAL : +quantileSorted(all, 0.5).toPrecision(3));
 
     // threshold control (number input + range, kept in sync)
-    const wrap = document.createElement('div'); wrap.className = 'lab-threshold';
-    const lab = document.createElement('label'); lab.className = 'field lab-field';
+    const wrap = document.createElement('div'); wrap.className = 'viz-threshold';
+    const lab = document.createElement('label'); lab.className = 'field viz-field';
     const ls = document.createElement('span'); ls.textContent = `Threshold (${unit})`;
     const range = document.createElement('input'); range.type = 'range'; range.min = String(lo); range.max = String(hi); range.step = String((hi - lo) / 200); range.value = String(t);
     const out = document.createElement('output'); out.className = 'num';
@@ -66,8 +63,8 @@ registerChart({
 
       refs.forEach((r, i) => {
         const xx = x(r.x);
-        g.append('line').attr('class', 'lab-ref').attr('x1', xx).attr('x2', xx).attr('y1', 0).attr('y2', ih).attr('stroke', c.ref);
-        g.append('text').attr('class', 'lab-ref-label').attr('x', xx + 4).attr('y', ih - 6 - i * 16).text(r.label);   // staggered so close lines keep readable labels
+        g.append('line').attr('class', 'viz-ref').attr('x1', xx).attr('x2', xx).attr('y1', 0).attr('y2', ih).attr('stroke', c.ref);
+        g.append('text').attr('class', 'viz-ref-label').attr('x', xx + 4).attr('y', ih - 6 - i * 16).text(r.label);   // staggered so close lines keep readable labels
       });
 
       const step = (s) => { const p = [[lo, 0], ...s.pts.flatMap(([xv, F], i) => [[xv, i ? s.pts[i - 1][1] : 0], [xv, F]]), [hi, 1]]; return d3.line().x((d) => x(d[0])).y((d) => y(d[1]))(p); };
@@ -77,19 +74,19 @@ registerChart({
         .attr('stroke-opacity', (s) => (s.id === focus.id ? 1 : 0.7));
       // direct label for the focus city at its median
       const fs = series.find((s) => s.id === focus.id), fm = quantileSorted(fs.vals, 0.5);
-      g.append('text').attr('class', 'lab-direct').attr('x', x(fm) + 8).attr('y', y(0.5) + 4).text(focus.name);
+      g.append('text').attr('class', 'viz-direct').attr('x', x(fm) + 8).attr('y', y(0.5) + 4).text(focus.name);
 
       // threshold line (moves with the control)
-      const tg = g.append('g').attr('class', 'lab-thr');
+      const tg = g.append('g').attr('class', 'viz-thr');
       tg.append('line').attr('y1', 0).attr('y2', ih).attr('stroke', c.text).attr('stroke-width', 1.5);
-      const tl = tg.append('text').attr('class', 'lab-ref-label').attr('y', 12);
+      const tl = tg.append('text').attr('class', 'viz-ref-label').attr('y', 12);
       thrSel = (tv) => { const xx = x(tv); tg.attr('transform', `translate(${xx},0)`); tl.attr('x', xx > iw - 110 ? -6 : 6).attr('text-anchor', xx > iw - 110 ? 'end' : 'start').text(`${kit.pct(shareAbove(fs.vals, tv))} of ${focus.name} months above`); };
       thrSel(t);
 
       // crosshair: finds the x; tooltip lists every city
-      const cross = g.append('line').attr('class', 'lab-cross').attr('y1', 0).attr('y2', ih).attr('stroke', c.text3).style('display', 'none');
+      const cross = g.append('line').attr('class', 'viz-cross').attr('y1', 0).attr('y2', ih).attr('stroke', c.text3).style('display', 'none');
       const at = (s, xv) => { const i = d3.bisectRight(s.vals, xv); return i / s.vals.length; };
-      g.append('rect').attr('class', 'lab-hit').attr('width', iw).attr('height', ih)
+      g.append('rect').attr('class', 'viz-hit').attr('width', iw).attr('height', ih)
         .on('pointermove', (e) => { const [px] = d3.pointer(e), xv = x.invert(px); cross.attr('x1', px).attr('x2', px).style('display', null);
           const rowsT = series.map((s) => ({ s, F: at(s, xv) })).sort((a, b) => a.F - b.F);
           kit.showTip(e, { title: `At ${kit.fmt(xv)} ${unit}`, rows: rowsT.map(({ s, F }) => ({ value: kit.pct(1 - F), label: `${s.name} above`, color: s.id === focus.id ? c.focus : c.muted, dim: s.id !== focus.id })) }); })

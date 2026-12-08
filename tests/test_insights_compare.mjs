@@ -1,11 +1,10 @@
-// Phase 3 Lab helpers (multivariate + comparison charts), checked against pandas/SciPy reference values
+// Insight-chart helpers (multi-variable and city-comparison charts), checked against pandas/SciPy reference values
 // computed on the real series (pandas groupby-mean and rolling(12, center=True), scipy.stats.theilslopes and
-// kendalltau, Mann–Kendall z with continuity correction). Run: node tests/test_lab_compare.mjs
+// kendalltau, Mann–Kendall z with continuity correction). Run: node tests/test_insights_compare.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { tidyRows } from '../frontend/src/js/lab/data.js';
-import { annualMeans, periodMean, cityTrend, monthGrid, rollingMean, dodge } from '../frontend/src/js/lab/compare.js';
-import { GROUPS, chartsIn, registerGroup } from '../frontend/src/js/lab/registry.js';
+import { tidyRows } from '../frontend/src/js/insights/data.js';
+import { annualMeans, periodMean, cityTrend, monthGrid, rollingMean, dodge } from '../frontend/src/js/insights/compare.js';
 
 const close = (a, b, tol = 1e-6, msg = '') => assert.ok(Math.abs(a - b) <= tol, `${msg} expected ${b}, got ${a}`);
 const series = JSON.parse(readFileSync(new URL('../frontend/data/series.json', import.meta.url)));
@@ -48,10 +47,4 @@ const placed = dodge([{ y: 10 }, { y: 11 }, { y: 12 }, { y: 100 }], 14, 0, 120);
 placed.slice(1).forEach((d, i) => assert.ok(d.y - placed[i].y >= 14 - 1e-9, 'gap kept'));
 assert.ok(placed.every((d) => d.y >= 0 && d.y <= 120), 'inside bounds');
 
-// Phase 3 tabs slot in after "Relationships"
-registerGroup({ id: 'multivariate', label: 'Many variables', blurb: '' }, 'bivariate');
-registerGroup({ id: 'comparison', label: 'Comparisons', blurb: '' }, 'multivariate');
-assert.deepEqual(GROUPS.map((g) => g.id).slice(0, 4), ['univariate', 'bivariate', 'multivariate', 'comparison']);
-assert.deepEqual(chartsIn('comparison'), []);
-
-console.log('test_lab_compare: all checks passed');
+console.log('test_insights_compare: all checks passed');

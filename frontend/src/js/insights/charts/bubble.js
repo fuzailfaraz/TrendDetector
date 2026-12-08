@@ -3,7 +3,6 @@
  * x = AOD, y = PM2.5, area = NO₂ (annual means). Play steps through 2005–2024; the focus city leaves a trail.
  * Identity: the focus city is highlighted and every bubble is direct-labelled, so no 8-hue palette is needed
  * (eight categorical hues cannot all be told apart in a scatter, see the dataviz palette rules).
- * Course topic: multivariate analysis, animation, pre-attentive highlighting.
  */
 import { registerChart } from '../registry.js';
 import { annualMeans } from '../compare.js';
@@ -13,8 +12,6 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 
 registerChart({
   id: 'bubble',
-  group: 'multivariate',
-  order: 10,
   wide: true,
   title: 'Do dust, fine particles and NO₂ rise together over the years?',
   question: 'Animated bubble chart of yearly means: aerosol optical depth across, PM2.5 up, NO₂ as bubble area. Press play to step through 2005–2024.',
@@ -28,9 +25,9 @@ registerChart({
     const focus = regionOf(state.city);
 
     // controls: play/pause + year slider (keyboard and screen-reader friendly)
-    const row = document.createElement('div'); row.className = 'lab-opts-row lab-player';
-    const play = document.createElement('button'); play.type = 'button'; play.className = 'chip lab-play';
-    const yl = document.createElement('label'); yl.className = 'lab-threshold';
+    const row = document.createElement('div'); row.className = 'viz-opts-row viz-player';
+    const play = document.createElement('button'); play.type = 'button'; play.className = 'chip viz-play';
+    const yl = document.createElement('label'); yl.className = 'viz-threshold';
     const yt = document.createElement('span'); yt.textContent = 'Year';
     const slider = document.createElement('input'); slider.type = 'range'; slider.min = years[0]; slider.max = years.at(-1); slider.step = 1; slider.value = opt.year;
     const out = document.createElement('output'); out.className = 'num'; out.textContent = opt.year;
@@ -74,7 +71,7 @@ registerChart({
       kit.axisTitle(g, `${vy.name} (${kit.unitOf(vy)})`, { x: -46, y: ih / 2, rotate: true });
 
       // big faint year behind the data (the animation's clock)
-      const yearText = g.append('text').attr('class', 'lab-bubble-year').attr('x', iw - 4).attr('y', ih - 10).attr('text-anchor', 'end');
+      const yearText = g.append('text').attr('class', 'viz-bubble-year').attr('x', iw - 4).attr('y', ih - 10).attr('text-anchor', 'end');
       const trail = g.append('path').attr('fill', 'none').attr('stroke', c.focus).attr('stroke-width', 2).attr('stroke-opacity', 0.55);
       const trailDots = g.append('g');
       const bubbles = g.append('g'), labels = g.append('g');
@@ -100,10 +97,10 @@ registerChart({
           placed.push({ x: lx, y: ly }); pos.set(d.city, [lx, ly]);
         });
         labels.selectAll('text').data(cur, (d) => d.city).join((en) => en.append('text').attr('x', (d) => x(d.x)).attr('y', (d) => y(d.y)))
-          .attr('class', (d) => (d.city === focus.id ? 'lab-direct' : 'lab-ref-label')).text((d) => d.cityName)
+          .attr('class', (d) => (d.city === focus.id ? 'viz-direct' : 'viz-ref-label')).text((d) => d.cityName)
           .transition(t).attr('x', (d) => pos.get(d.city)[0]).attr('y', (d) => pos.get(d.city)[1]);
         // hit targets (bigger than the mark), keyboard focusable
-        hits.selectAll('circle').data(cur, (d) => d.city).join('circle').attr('class', 'lab-hit').attr('tabindex', 0).attr('role', 'img')
+        hits.selectAll('circle').data(cur, (d) => d.city).join('circle').attr('class', 'viz-hit').attr('tabindex', 0).attr('role', 'img')
           .attr('cx', (d) => x(d.x)).attr('cy', (d) => y(d.y)).attr('r', (d) => Math.max(12, r(d.s) + 4))
           .attr('aria-label', (d) => `${d.cityName} ${d.year}: PM2.5 ${kit.fmt(d.y)}, AOD ${kit.fmt(d.x, 3)}, NO₂ ${kit.fmt(d.s, 2)}`)
           .on('pointerenter pointermove', (e, d) => tip(e, d)).on('pointerleave blur', kit.hideTip)
@@ -118,7 +115,7 @@ registerChart({
 
       // size key + focus key
       const lg = kit.legend([{ id: 'f', label: `${focus.name} (trail shows earlier years)`, color: c.focus, mark: 'circle' }, { id: 'o', label: 'Other cities', color: c.muted, mark: 'circle' }]);
-      const sizeKey = document.createElement('p'); sizeKey.className = 'lab-legend-note';
+      const sizeKey = document.createElement('p'); sizeKey.className = 'viz-legend-note';
       sizeKey.textContent = `Bubble area = ${vs.name}, yearly mean. Largest bubble ≈ ${kit.fmt(r.domain()[1], 1)} ${kit.unitOf(vs)}.`;
       el.append(lg, sizeKey);
     };

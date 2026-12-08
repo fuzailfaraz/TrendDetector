@@ -29,16 +29,18 @@ The system is built **exclusively on verified real-world monthly observations** 
 
 ---
 
-## Data Visualization Lab (CS-366)
+## Insight charts
 
-`#/lab` in the dashboard. D3.js charts on the same `frontend/data/series.json`, grouped in tabs:
+D3.js charts on the same `frontend/data/series.json`, placed where they answer each page's question:
 
-- **Distributions**: box/violin plots by city, histogram with a density curve, ECDF per city with the WHO PM2.5 guidelines and a movable threshold.
-- **Relationships**: scatter plots coloured and shaped by season with a least-squares line per season; correlation heatmaps (all cities pooled, one city, or every city as small multiples; Pearson or Spearman; optional seasonal-anomaly mode) on a diverging scale centred on r = 0.
+- **Trends, Explorer**: "Don't be fooled by short windows" (any few years vs the full 20-year trend) and a year × month calendar heatmap. Both follow the explorer's variable and city.
+- **Trends, Ranked hotspots**: a city × variable trend matrix; click a cell to open that series.
+- **Compare**: a slopegraph of start vs end of the record (click a line to add that city), box/violin plots for all eight cities, and "Cities with similar air profiles" (PCA map, t-SNE groups, and how the map is built).
+- **Pollution**: how often PM2.5 breaks the WHO guideline (ECDF with a movable threshold), a year-by-year dust/smog/NO₂ bubble chart, and what drives bad-air months (correlations, rain vs pollution, parallel coordinates).
 
-Every chart has a hover tooltip and a "Show the numbers" table. D3 v7.9.0 is vendored in `frontend/src/vendor/` so the demo works offline.
+Every chart has a data-written "What this shows" takeaway, a hover tooltip and a "Show the numbers" table. D3 v7.9.0 is vendored in `frontend/src/vendor/` so it works offline. Old `#/lab` links redirect to the matching page.
 
-**Adding a chart (later phases):** create `frontend/src/js/lab/charts/<name>.js` that calls `registerChart({ id, group, order, title, question, uses, render(el, ctx) })`, then import it in `frontend/src/js/lab/charts/index.js`. New tabs use `registerGroup()`. Shared statistics live in `frontend/src/js/lab/data.js` and the chart kit (frames, axes, tooltip, legend, colour tokens) in `kit.js`; colour roles are in `frontend/src/css/lab.css`. Test: `node tests/test_lab_stats.mjs`.
+**Adding a chart:** create `frontend/src/js/insights/charts/<name>.js` that calls `registerChart({ id, title, question, uses, render(el, ctx) })`, import it in `frontend/src/js/insights/charts/index.js`, and place it on a page with `mountInsights(host, [{ id, title, lead }], { var, city })` in `main.js`. Shared statistics live in `frontend/src/js/insights/data.js` and the chart kit in `kit.js`; colour roles are in `frontend/src/css/insights.css`. Tests: `node tests/test_insights_stats.mjs` and `node tests/test_insights_compare.mjs`.
 
 ---
 

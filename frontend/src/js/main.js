@@ -10,7 +10,7 @@ import { startRouter, buildHash, saveSelection, loadSelection } from './router.j
 import { tok, palette } from './theme.js';
 import { initUI, icon, callout, disclosure, toast, viewTransition, scrollSpy, reducedMotion, setEarthCity, setEarthAnimEnabled, isEarthAnimEnabled } from './ui.js';
 import { initMascot, mascotSvg } from './mascot.js';
-import { renderLab } from './lab/index.js';
+import { initInsights, mountInsights, teardownInsights } from './insights/index.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = $('#main');
@@ -217,6 +217,40 @@ function heroViz() {
 }
 const missionCard = (m) => `<a class="card card-link mission" href="${exploreHref(m.variable, m.region)}"><h3>${esc(m.title)}</h3><p>${esc(m.question)}</p><span class="card-foot"><small>${esc(m.result_summary)}</small>${icon('arrow')}</span></a>`;
 
+/* ---------- insight charts placed in each page ---------- */
+const insightSection = (id, title, intro, extra = '') => `<section class="section insights" aria-labelledby="h-${id}">
+  <div class="section-head insights-head"><div><h2 id="h-${id}">${esc(title)}</h2><p>${intro}</p></div>${extra}</div><div id="${id}"></div></section>`;
+const citySelect = (id, cityId, label = 'City') => `<label class="field">${esc(label)}<select id="${id}">${S.regions.map((r) => `<option value="${esc(r.id)}" ${r.id === cityId ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`;
+
+const EXPLORER_INSIGHTS = [
+  { id: 'honest-window', title: 'Don’t be fooled by short windows', lead: 'Pick a few years and compare their slope with the full 20-year record. A short stretch of a noisy series can point the opposite way to the long-term trend.' },
+  { id: 'calendar', title: 'When in the year is it worst, and is that shifting?', lead: 'One cell per month. Read across a row for the seasonal cycle and down a column to see whether the bad months are getting worse.' },
+];
+const RANKED_INSIGHTS = [
+  { id: 'trendmatrix', wide: true, title: 'Every city and variable at a glance', lead: 'Colour shows how fast each series changes per decade; a dot marks a trend that passes the significance test. Click any cell to open that series in the explorer.' },
+];
+const COMPARE_INSIGHTS = [
+  { id: 'slopegraph', wide: true, title: 'Who improved and who got worse?', lead: 'Each line joins a city’s level at the start of the record to its level at the end. Click a line to add that city to the comparison.' },
+  { id: 'distribution', title: 'How do typical months differ between cities?', lead: 'All 240 months per city, ranked by the median. A long box or many outliers means the air swings a lot from month to month.' },
+];
+const SIMILAR_INSIGHTS = [
+  { id: 'pca-biplot', title: 'Which cities breathe similar air?', lead: 'Each dot is one city in one year, placed by its whole monthly profile of PM2.5, dust, rain and NO₂. Dots that sit close together had similar air. Arrows show which way “more of it” points.' },
+  { id: 'tsne-map', title: 'Natural groups of cities', lead: 'A second map that only keeps who sits next to whom. Groups that appear here and on the map above are real; distances between groups are not.' },
+  { details: 'How the similarity map is built', cards: [
+    { id: 'pca-scree', title: 'How much does a flat map keep?', lead: 'The share of the differences between city-years that each map direction captures.' },
+    { id: 'pca-loadings', title: 'What each map direction measures', lead: 'How strongly each variable in each month pulls on a direction. Strong colours drive it.' },
+  ] },
+];
+const PI_EXPOSURE_INSIGHTS = [
+  { id: 'ecdf', wide: true, title: 'How often does PM2.5 break the WHO guideline?', lead: 'For any level of fine particles, the share of months that were above it. Drag the threshold to test your own limit.' },
+  { id: 'bubble', title: 'Dust, smog and traffic fumes, year by year', lead: 'Dust haze across, PM2.5 up, NO₂ as bubble size. Press play to watch 20 years go by; the selected city leaves a trail.' },
+];
+const PI_DRIVER_INSIGHTS = [
+  { id: 'correlation', title: 'Which pollutants rise together?', lead: 'Red pairs move together, blue pairs move in opposite directions. Remove the seasonal cycle to see whether the link holds beyond “both are high in winter”.' },
+  { id: 'scatter', title: 'Does rain clean the air?', lead: 'One dot per month, coloured by season, with a fitted line for each season.' },
+  { id: 'parallel', title: 'What do the worst months have in common?', lead: 'One line per month across all four variables. Drag along an axis to keep only the months you care about, such as the highest PM2.5.' },
+];
+
 /* ---------- pages ---------- */
 async function home() {
   const feat = S.missions.slice(0, 3);
@@ -266,8 +300,10 @@ async function explorer(params, host) {
         <p id="chart-text" class="muted"></p>${disclosure('Show data table (yearly averages)', '<div class="scroll-x" id="year-table"></div>')}</div></section>
     <div class="x-map stack"><div class="map-frame skel" id="map" role="group" aria-label="City map"></div>
       <div class="map-legend" aria-label="Map key"><span><i class="pin-key pin-key-sig" aria-hidden="true">↑</i>Significant trend (solid ring)</span><span><i class="pin-key pin-key-caution" aria-hidden="true">↑</i>Significant, interpret with caution (dashed ring)</span><span><i class="pin-key" aria-hidden="true">→</i>No significant trend (grey)</span><small>Arrow gives direction. Red = pollutant rising, green = falling; rainfall uses blue because more or less rain is neither good nor bad.</small></div>
-      <div class="chips" id="city-list" role="group" aria-label="Cities"></div></div></div>`;
+      <div class="chips" id="city-list" role="group" aria-label="Cities"></div></div></div>
+    ${insightSection('x-insights', 'Look closer at this series', 'These follow the variable and city chosen above.')}`;
   const chart = new TrendChart($('#cv'));
+  const deeper = mountInsights($('#x-insights'), EXPLORER_INSIGHTS, sel);
   let cur, firstDraw = true;
   const draw = () => {
     cur = analyze(sel.var, sel.city, anom);
@@ -307,6 +343,7 @@ async function explorer(params, host) {
     $('#map')?.toggleAttribute('data-neutral', NEUTRAL_VARS.has(sel.var));
     map?.setActiveCity(sel.city);
     setEarthCity(sel.city);
+    deeper.update(sel);
   };
   S.trends = {}; S.regions.forEach((rg) => { try { S.trends[rg.id] = dirKey(analyze(sel.var, rg.id).analysis); } catch { /* skip */ } });
   let map;
@@ -337,7 +374,7 @@ function trends(params) {
     contrasts: () => `<div class="section-head"><p>Pairs of cities that behave differently for the same variable.</p></div><div class="card-grid" data-reveal="stagger">${pairs.map(([vr, a, b, t]) => { const x = analyze(vr, a), y = analyze(vr, b), v = x.v, sc = v.display_scale || 1;
       return `<div class="card mission"><h3>${esc(t)}</h3>${[x, y].map((z) => `<div class="contrast-row"><strong>${esc(z.r.name)}</strong>${badge(z.analysis, v.id)}<small class="num">${esc(num(z.analysis.ols.slope_per_year, sc))} ${esc(v.display_unit || v.unit)}/yr</small></div>`).join('')}
         ${nearby([a, b]).map((n) => callout(esc(n), 'warn')).join('')}<span class="card-foot">${arrowLink(buildHash('compare', { var: vr, cities: `${a},${b}` }), 'Compare these cities')}</span></div>`; }).join('')}</div>`,
-    ranked: () => `<div class="section-head"><p>The strongest trends in the record, ranked.</p></div><div class="card-grid" data-reveal="stagger">${S.hotspots.map((h) => `<a class="card card-link mission" href="${exploreHref(h.variable, h.region)}"><h3>${esc(h.rank)}. ${esc(h.title)}</h3><div class="contrast-row">${badgeHtml(DIR[h.direction] ? h.direction : 'flat', h.variable)}<small class="num">${esc(h.rate)}</small></div><p>${esc(h.significance)}. ${esc(h.why_it_matters)}</p></a>`).join('')}</div>`,
+    ranked: () => `<div id="trend-matrix" class="stack-lg"></div><div class="section-head section"><h2>The strongest trends, ranked</h2><p>The biggest changes in the record, with what they mean.</p></div><div class="card-grid" data-reveal="stagger">${S.hotspots.map((h) => `<a class="card card-link mission" href="${exploreHref(h.variable, h.region)}"><h3>${esc(h.rank)}. ${esc(h.title)}</h3><div class="contrast-row">${badgeHtml(DIR[h.direction] ? h.direction : 'flat', h.variable)}<small class="num">${esc(h.rate)}</small></div><p>${esc(h.significance)}. ${esc(h.why_it_matters)}</p></a>`).join('')}</div>`,
   };
   main.innerHTML = `<div class="container page"><header class="page-head"><h1>Trends</h1>
     <p>Every trend we found in one place: explore any series, follow guided missions, see contrasts and rankings, and check the smaller seasonal and behavioural patterns. Want two or more cities side by side instead? <a href="#/compare">Compare cities</a>.</p></header>
@@ -350,14 +387,27 @@ function trends(params) {
   if (tab === 'explorer') explorer(params, host);
   else if (tab === 'patterns') initPatterns(host);
   else host.innerHTML = bodies[tab]();
+  if (tab === 'ranked') mountInsights($('#trend-matrix'), RANKED_INSIGHTS, loadSelection(), { onPick: (p) => { location.hash = exploreHref(p.var, p.city); } });
 }
 /* Old links: #/explore and #/discover keep working. */
 const legacyExplore = (p) => location.replace(buildHash('trends', { tab: 'explorer', var: p.var, city: p.city, mode: p.mode }));
 const legacyDiscover = (p) => location.replace(buildHash('trends', { tab: ['contrasts', 'ranked'].includes(p.tab) ? p.tab : 'missions' }));
 
-function pollution() {
-  main.innerHTML = `<div class="container page"><header class="page-head"><h1>Pollution index</h1></header><div id="pi-root"></div>${callout(`Looking for the smaller seasonal and behavioural patterns? They now live under <a href="${buildHash('trends', { tab: 'patterns' })}">Trends, Minor patterns</a>.`)}</div>`;
+function pollution(params = {}) {
+  const remembered = loadSelection();
+  let city = S.regions.some((r) => r.id === params.city) ? params.city : remembered.city;
+  main.innerHTML = `<div class="container page"><header class="page-head"><h1>Pollution index</h1></header><div id="pi-root"></div>
+    ${insightSection('pi-exposure', 'How often is the air unsafe?', 'The index above sums things up. These charts show how often each city actually crosses the health guideline, and how its mix of pollution has moved.', citySelect('pi-city', city, 'Highlight city'))}
+    ${insightSection('pi-drivers', 'What drives the bad-air months?', `How PM2.5, dust, NO₂ and rain move together in <span id="pi-city-name">${esc(rOf(city).name)}</span>. A link between two variables is a clue, not proof of cause.`)}
+    ${callout(`For smaller seasonal and behavioural patterns, see <a href="${buildHash('trends', { tab: 'patterns' })}">Trends, Minor patterns</a>.`)}</div>`;
   initPollutionIndex($('#pi-root'));
+  const exposure = mountInsights($('#pi-exposure'), PI_EXPOSURE_INSIGHTS, { var: 'pm25', city });
+  const drivers = mountInsights($('#pi-drivers'), PI_DRIVER_INSIGHTS, { var: 'pm25', city });
+  $('#pi-city').addEventListener('change', (e) => {
+    city = e.target.value; $('#pi-city-name').textContent = rOf(city).name;
+    exposure.update({ city }); drivers.update({ city });
+    saveSelection({ var: remembered.var, city }); history.replaceState(null, '', buildHash('pollution', { city }));
+  });
 }
 
 /* Compare chart: colour + dash pattern, so lines stay distinguishable without colour. */
@@ -372,7 +422,15 @@ function compare(params) {
     <div class="compare-filters"><label class="field">Variable<select id="sel-var">${S.vars.map((v) => `<option value="${esc(v.id)}" ${v.id === vid ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
       <div class="field-group"><span id="pick-label">Choose 2 to 4 cities</span><div class="chips" id="pick" role="group" aria-labelledby="pick-label"></div></div></div>
     <div class="card chart-card"><div class="chart-box"><canvas id="cv2" role="img" aria-label="Overlaid 12-month averages"></canvas></div><div class="legend" id="lg"></div><p class="muted" id="ctext"></p></div>
-    <div class="table-wrap scroll-fade"><div class="scroll-x" data-scroller id="ctable"></div></div><div id="cnote" class="stack"></div></div></div>`;
+    <div class="table-wrap scroll-fade"><div class="scroll-x" data-scroller id="ctable"></div></div><div id="cnote" class="stack"></div></div>
+    ${insightSection('c-all', 'All eight cities, side by side', 'The same variable for every city. Your first chosen city is highlighted.')}
+    ${insightSection('c-similar', 'Cities with similar air profiles', 'Two cities can share a trend but have very different air. These maps group cities by their whole monthly pattern of pollution and rain, so you can see which places really belong together.')}</div>`;
+  const pickCity = ({ city }) => {   // a city picked in a chart becomes the highlighted (first) city
+    if (!city || ids[0] === city) return;
+    ids = [city, ...ids.filter((x) => x !== city)].slice(0, 4); render();
+  };
+  const all = mountInsights($('#c-all'), COMPARE_INSIGHTS, { var: vid, city: ids[0] }, { onPick: pickCity });
+  const similar = mountInsights($('#c-similar'), SIMILAR_INSIGHTS, { var: vid, city: ids[0] });
   const render = () => {
     const v = vOf(vid), sc = v.display_scale || 1, du = v.display_unit || v.unit;
     $('#pick').innerHTML = S.regions.map((r) => `<button class="chip" type="button" data-id="${esc(r.id)}" aria-pressed="${ids.includes(r.id)}">${esc(r.name)}</button>`).join('');
@@ -384,6 +442,7 @@ function compare(params) {
     $('#cnote').innerHTML = nearby(ids).map((n) => callout(esc(n), 'warn')).join('');
     saveSelection({ var: vid, city: ids[0] }); history.replaceState(null, '', buildHash('compare', { var: vid, cities: ids.join(',') }));
     setEarthCity(ids[0]);
+    all.update({ var: vid, city: ids[0] }); similar.update({ var: vid, city: ids[0] });
   };
   $('#sel-var').addEventListener('change', (e) => { vid = e.target.value; render(); });
   $('#pick').addEventListener('click', (e) => { const id = e.target.closest('[data-id]')?.dataset.id; if (!id) return;
@@ -481,6 +540,13 @@ function dataPage(params = {}) {
   if (go && want && ABOUT_SECTIONS.some((s) => s[0] === want)) setTimeout(() => go(want, false), 60);
 }
 const legacyAbout = () => location.replace(buildHash('data'));
+/* Old #/lab links land on the page that now holds that chart. */
+const legacyLab = (p) => {
+  const sel = { var: safeId(p.var) || undefined, city: safeId(p.city) || undefined };
+  if (p.tab === 'honesty') return location.replace(buildHash('trends', { tab: 'explorer', ...sel }));
+  if (['comparison', 'similarity'].includes(p.tab)) return location.replace(buildHash('compare', { var: sel.var, cities: sel.city }));
+  location.replace(buildHash('pollution', { city: sel.city }));
+};
 const notFound = () => { main.innerHTML = `<div class="container page"><div class="state">${icon('compass')}<h1>Page not found</h1><p>That page does not exist.</p><a class="btn btn-primary" href="#/home">Go home</a></div></div>`; };
 
 /* ---------- assistant panel ---------- */
@@ -534,7 +600,8 @@ async function boot() {
   const pt = $('#plain-toggle'); pt.checked = S.plain;
   pt.addEventListener('change', () => { S.plain = pt.checked; try { localStorage.setItem('td:plain', S.plain ? '1' : '0'); } catch { /* ignore */ } window.dispatchEvent(new HashChangeEvent('hashchange')); });
   // Each page renders inside a short fade/slide transition; the router itself is unchanged.
-  const view = (fn) => (params) => viewTransition(main, () => fn(params));
-  startRouter({ home: view(home), trends: view(trends), explore: legacyExplore, discover: legacyDiscover, pollution: view(pollution), compare: view(compare), lab: view((p) => renderLab(main, p, { series: S.series, vars: S.vars, regions: S.regions })), data: view(dataPage), about: legacyAbout }, view(notFound));
+  initInsights({ series: S.series, vars: S.vars, regions: S.regions });
+  const view = (fn) => (params) => { teardownInsights(); return viewTransition(main, () => fn(params)); };
+  startRouter({ home: view(home), trends: view(trends), explore: legacyExplore, discover: legacyDiscover, pollution: view(pollution), compare: view(compare), lab: legacyLab, data: view(dataPage), about: legacyAbout }, view(notFound));
 }
 boot();

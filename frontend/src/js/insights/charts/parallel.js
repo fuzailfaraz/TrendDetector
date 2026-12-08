@@ -2,7 +2,6 @@
  * Parallel coordinates with brushing: one line per city-month across Year, PM2.5, AOD, NO₂ and Rain.
  * Drag along any axis to keep only the months inside that range; brushes on several axes combine (AND).
  * Lines are coloured by season; the legend isolates seasons. Kept lines draw on top of a muted context.
- * Course topic: multivariate analysis, interaction (brushing and filtering).
  */
 import { registerChart } from '../registry.js';
 import { SEASONS } from '../data.js';
@@ -19,8 +18,6 @@ const AXES = [
 
 registerChart({
   id: 'parallel',
-  group: 'multivariate',
-  order: 30,
   wide: true,
   title: 'What do the worst months have in common?',
   question: 'Parallel coordinates, one line per month. Drag along an axis to filter; combine filters on several axes.',
@@ -72,19 +69,19 @@ registerChart({
       axes.forEach((a) => {
         const ag = g.append('g').attr('transform', `translate(${x(a.id)},0)`);
         kit.axis(ag, d3.axisLeft(y[a.id]).ticks(5).tickSize(4).tickFormat(a.id === 'year' ? d3.format('d') : null));
-        ag.append('text').attr('class', 'lab-panel-title').attr('y', -14).attr('text-anchor', x(a.id) < 10 ? 'start' : x(a.id) > iw - 10 ? 'end' : 'middle').text(a.short);
+        ag.append('text').attr('class', 'viz-panel-title').attr('y', -14).attr('text-anchor', x(a.id) < 10 ? 'start' : x(a.id) > iw - 10 ? 'end' : 'middle').text(a.short);
         const br = d3.brushY().extent([[-14, 0], [14, ih]])
           .on('brush end', (e) => {
             if (e.selection) brushes.set(a.id, e.selection.map(y[a.id].invert).sort((p, q) => p - q)); else brushes.delete(a.id);
             paint(); if (e.type === 'end') summarise();
           });
-        const bg = ag.append('g').attr('class', 'lab-brush').call(br);
+        const bg = ag.append('g').attr('class', 'viz-brush').call(br);
         bg.select('.overlay').attr('aria-hidden', 'true');
         if (brushes.has(a.id)) bg.call(br.move, brushes.get(a.id).map(y[a.id]).sort((p, q) => p - q));
       });
 
       // hover: nearest line at the pointer's x, read from the closest axis
-      g.append('rect').attr('class', 'lab-hit').attr('width', iw).attr('height', ih).lower();
+      g.append('rect').attr('class', 'viz-hit').attr('width', iw).attr('height', ih).lower();
       g.on('pointermove.tip', (e) => {
         const [px, py] = d3.pointer(e, g.node());
         const ax = axes.reduce((best, a) => (Math.abs(x(a.id) - px) < Math.abs(x(best.id) - px) ? a : best), axes[0]);
@@ -97,8 +94,8 @@ registerChart({
 
       el.appendChild(kit.legend(SEASONS.map((s, i) => ({ id: s.id, label: `${s.name} (${s.span})`, color: c.season[i], mark: 'line', active: !opt.hidden.has(s.id) })),
         { label: 'Seasons (click to hide or show)', onToggle: (id) => { if (opt.hidden.has(id)) opt.hidden.delete(id); else if (opt.hidden.size < SEASONS.length - 1) opt.hidden.add(id); draw(lastW); summarise(); } }));
-      const key = document.createElement('p'); key.className = 'lab-legend-note';
-      key.innerHTML = `<i class="lab-key lab-key-line" style="--c:${c.muted}" aria-hidden="true"></i> Grey lines: months filtered out. Season colours are hard to tell apart for some colour-blind readers: hide seasons with the legend to compare them.`;
+      const key = document.createElement('p'); key.className = 'viz-legend-note';
+      key.innerHTML = `<i class="viz-key viz-key-line" style="--c:${c.muted}" aria-hidden="true"></i> Grey lines: months filtered out. Season colours are hard to tell apart for some colour-blind readers: hide seasons with the legend to compare them.`;
       el.appendChild(key);
     };
 

@@ -2,7 +2,6 @@
  * PCA biplot: every city-year as a point on two principal components, coloured and shaped by region,
  * with loading arrows showing which variable-months push a point which way.
  * The focus city is traced year by year; hovering a point draws lines to its 3 nearest city-years in the full 48-D space.
- * Course topic: dimensionality reduction (PCA).
  */
 import { registerChart } from '../registry.js';
 import { withDimred, groupIndex, groupSymbols, cityLabels, groupLegendItems, pointTip } from '../dimred.js';
@@ -12,8 +11,6 @@ const AXIS_HINT = ['higher overall pollution', 'drier, dustier'];
 
 registerChart({
   id: 'pca-biplot',
-  group: 'similarity',
-  order: 30,
   wide: true,
   title: 'Which cities and years have similar pollution profiles?',
   question: 'PCA biplot: each dot is one city in one year. Dots close together had similar monthly PM2.5, AOD, rain and NO₂. Arrows show what each direction means.',
@@ -24,7 +21,7 @@ registerChart({
       const ev = data.pca.explained, P = data.points, city = regionOf(state.city);
       const vMeta = data.meta.vars.find((x) => x.id === state.var) || data.meta.vars[0];
       const pcOpts = [0, 1, 2, 3].map((i) => [String(i), `PC${i + 1} (${kit.pct(ev[i])})`]);
-      const row = document.createElement('div'); row.className = 'lab-opts-row';
+      const row = document.createElement('div'); row.className = 'viz-opts-row';
       row.append(
         kit.select('Horizontal', pcOpts, String(opt.a), (x) => { opt.a = +x; if (opt.a === opt.b) opt.b = opt.a === 0 ? 1 : 0; rerender(); }),
         kit.select('Vertical', pcOpts, String(opt.b), (x) => { opt.b = +x; if (opt.a === opt.b) opt.a = opt.b === 0 ? 1 : 0; rerender(); }),
@@ -76,7 +73,7 @@ registerChart({
           .attr('transform', (d) => `translate(${x(d.pc[a])},${y(d.pc[b])})`).attr('d', (d) => d3.symbol(sym[groupIndex(data, d.group)], d.city === city.id ? 70 : 52)())
           .attr('fill', (d) => c.group[groupIndex(data, d.group)]).attr('fill-opacity', 0.85)
           .attr('stroke', (d) => (d.city === city.id ? c.text : c.surface)).attr('stroke-width', (d) => (d.city === city.id ? 1.5 : 1));
-        [fp[0], fp.at(-1)].forEach((d) => g.append('text').attr('class', 'lab-ref-label').attr('x', x(d.pc[a]) + 8).attr('y', y(d.pc[b]) - 6).text(d.year));
+        [fp[0], fp.at(-1)].forEach((d) => g.append('text').attr('class', 'viz-ref-label').attr('x', x(d.pc[a]) + 8).attr('y', y(d.pc[b]) - 6).text(d.year));
 
         // loading arrows (scaled to the score cloud for display only)
         const L = data.pca.loadings, F = data.features;
@@ -85,10 +82,10 @@ registerChart({
           ? F.map((f, i) => i).filter((i) => F[i].var === vMeta.id)
           : data.meta.vars.map((vv) => F.map((f, i) => i).filter((i) => F[i].var === vv.id).sort((p, q) => len(q) - len(p))[0]);
         const s = 0.9 * Math.min(Math.max(...x.domain().map(Math.abs)), Math.max(...y.domain().map(Math.abs))) / Math.max(...F.map((f, i) => len(i)));
-        const mk = `lab-arrow-${Math.random().toString(36).slice(2, 7)}`;
+        const mk = `viz-arrow-${Math.random().toString(36).slice(2, 7)}`;
         svg.append('defs').append('marker').attr('id', mk).attr('viewBox', '0 0 10 10').attr('refX', 8).attr('refY', 5).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto-start-reverse')
           .append('path').attr('d', 'M0,0L10,5L0,10Z').attr('fill', c.text2);
-        const ag = g.append('g').attr('class', 'lab-arrows');
+        const ag = g.append('g').attr('class', 'viz-arrows');
         const labelled = new Set([...idx].sort((p, q) => len(q) - len(p)).slice(0, 4));
         idx.forEach((i) => {
           const ex = x(L[i][a] * s), ey = y(L[i][b] * s);
@@ -96,9 +93,9 @@ registerChart({
           ag.append('line').attr('x1', x(0)).attr('y1', y(0)).attr('x2', ex).attr('y2', ey).attr('stroke', c.text2).attr('stroke-width', 1.25).attr('marker-end', `url(#${mk})`);
           if (labelled.has(i)) {
             const ang = Math.atan2(ey - y(0), ex - x(0));
-            const t = ag.append('text').attr('class', 'lab-arrow-label').attr('x', ex + Math.cos(ang) * 10).attr('y', ey + Math.sin(ang) * 10 + 4)
+            const t = ag.append('text').attr('class', 'viz-arrow-label').attr('x', ex + Math.cos(ang) * 10).attr('y', ey + Math.sin(ang) * 10 + 4)
               .attr('text-anchor', Math.cos(ang) > 0.3 ? 'start' : Math.cos(ang) < -0.3 ? 'end' : 'middle').text(opt.arrows === 'var' ? F[i].label.split(' ').pop() : F[i].label);
-            t.clone(true).lower().attr('class', 'lab-arrow-label lab-halo');
+            t.clone(true).lower().attr('class', 'viz-arrow-label viz-halo');
           }
         });
         cityLabels(g, P, (d) => x(d.pc[a]), (d) => y(d.pc[b]));
@@ -107,7 +104,7 @@ registerChart({
         const del = d3.Delaunay.from(P, (d) => x(d.pc[a]), (d) => y(d.pc[b]));
         const ring = g.append('circle').attr('r', 8).attr('fill', 'none').attr('stroke', c.text).attr('stroke-width', 2).style('display', 'none');
         const clear = () => { ring.style('display', 'none'); nnLayer.selectAll('*').remove(); kit.hideTip(); };
-        g.append('rect').attr('class', 'lab-hit').attr('width', iw).attr('height', ih)
+        g.append('rect').attr('class', 'viz-hit').attr('width', iw).attr('height', ih)
           .on('pointermove', (e) => {
             const [px, py] = d3.pointer(e), d = P[del.find(px, py)];
             if (!d || Math.hypot(x(d.pc[a]) - px, y(d.pc[b]) - py) > 40) return clear();
@@ -119,8 +116,8 @@ registerChart({
           .on('pointerleave', clear);
 
         el.appendChild(kit.legend(groupLegendItems(data, c), { label: 'Regions' }));
-        const note = document.createElement('p'); note.className = 'lab-legend-note';
-        note.innerHTML = `<i class="lab-key lab-key-arrow" aria-hidden="true"></i> Arrows: ${opt.arrows === 'var' ? `${vMeta.name} in each month (change it with the Variable filter)` : 'the strongest month of each variable'}. A dot far along an arrow is high in that feature. Outlined dots and the thin line: ${city.name}. Dashed lines on hover: nearest city-years in all 48 dimensions.`;
+        const note = document.createElement('p'); note.className = 'viz-legend-note';
+        note.innerHTML = `<i class="viz-key viz-key-arrow" aria-hidden="true"></i> Arrows: ${opt.arrows === 'var' ? `${vMeta.name} in each month (change it with the Variable menu at the top of the page)` : 'the strongest month of each variable'}. A dot far along an arrow is high in that feature. Outlined dots and the thin line: ${city.name}. Dashed lines on hover: nearest city-years in all 48 dimensions.`;
         el.appendChild(note);
       };
       stop = start();

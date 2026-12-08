@@ -1,7 +1,6 @@
 /**
  * PCA loadings heatmap: variable × month for one component, diverging colour centred on 0.
  * This is how the components get their names ("overall pollution", "wet vs dry").
- * Course topic: dimensionality reduction (PCA), colour schemes.
  */
 import { registerChart } from '../registry.js';
 import { withDimred } from '../dimred.js';
@@ -10,8 +9,6 @@ const opt = { pc: 0 };
 
 registerChart({
   id: 'pca-loadings',
-  group: 'similarity',
-  order: 20,
   title: 'What does each component measure?',
   question: 'Loadings heatmap: how strongly each variable-month pulls on the chosen principal component (−1 to +1).',
   uses: [],
@@ -46,21 +43,21 @@ registerChart({
         const lab = 64, cw = Math.max(18, (width - lab) / 12), ch = Math.min(46, Math.max(30, cw * 0.85)), top = 18;
         const height = top + ch * V.length + 4;
         const { svg } = kit.frame(d3, el, { width, height, margin: { t: 0, r: 0, b: 0, l: 0 }, label: `Heatmap of PC${opt.pc + 1} loadings by variable and month` });
-        V.forEach((v, vi) => svg.append('text').attr('class', 'lab-cell-label').attr('x', lab - 6).attr('y', top + vi * ch + ch / 2 + 4).attr('text-anchor', 'end').text(v.name));
-        M.forEach((m, mi) => svg.append('text').attr('class', 'lab-cell-label').attr('x', lab + mi * cw + cw / 2).attr('y', 12).attr('text-anchor', 'middle').text(cw < 30 ? m[0] : m));
+        V.forEach((v, vi) => svg.append('text').attr('class', 'viz-cell-label').attr('x', lab - 6).attr('y', top + vi * ch + ch / 2 + 4).attr('text-anchor', 'end').text(v.name));
+        M.forEach((m, mi) => svg.append('text').attr('class', 'viz-cell-label').attr('x', lab + mi * cw + cw / 2).attr('y', 12).attr('text-anchor', 'middle').text(cw < 30 ? m[0] : m));
         const cg = svg.append('g').attr('transform', `translate(${lab},${top})`).selectAll('g').data(cs).join('g')
           .attr('transform', (d) => `translate(${(d.month - 1) * cw},${d.vi * ch})`);
         cg.append('rect').attr('x', 1).attr('y', 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 3).attr('fill', (d) => color(d.l));
-        if (cw >= 34) cg.filter((d) => Math.abs(d.l) >= 0.5).append('text').attr('class', 'lab-cell-value').attr('x', cw / 2).attr('y', ch / 2 + 4)
+        if (cw >= 34) cg.filter((d) => Math.abs(d.l) >= 0.5).append('text').attr('class', 'viz-cell-value').attr('x', cw / 2).attr('y', ch / 2 + 4)
           .attr('text-anchor', 'middle').attr('fill', c.text).style('font-size', '11px').text((d) => kit.fmtR(d.l).replace(/^(−?)0\./, '$1.'));
-        cg.append('rect').attr('class', 'lab-hit').attr('width', cw).attr('height', ch).attr('tabindex', 0).attr('role', 'img')
+        cg.append('rect').attr('class', 'viz-hit').attr('width', cw).attr('height', ch).attr('tabindex', 0).attr('role', 'img')
           .attr('aria-label', (d) => `${d.label}: loading ${kit.fmtR(d.l)} on PC${opt.pc + 1}`)
           .on('pointerenter pointermove', (e, d) => tip(e, d)).on('pointerleave blur', kit.hideTip)
           .on('focus', function (e, d) { tip(kit.focusPoint(this), d); });
         const tip = (pt, d) => kit.showTip(pt, { title: d.label, rows: [{ value: kit.fmtR(d.l), label: `loading on PC${opt.pc + 1}` }],
           foot: Math.abs(d.l) < 0.3 ? 'Barely part of this component' : `${d.l > 0 ? 'Higher' : 'Lower'} ${d.label} → higher PC${opt.pc + 1} score` });
 
-        const lg = document.createElement('div'); lg.className = 'lab-div-legend';
+        const lg = document.createElement('div'); lg.className = 'viz-div-legend';
         lg.innerHTML = '<span class="num">−1</span><i aria-hidden="true"></i><span class="num">0</span><i aria-hidden="true"></i><span class="num">+1</span><small>pulls the score down · no pull · pulls the score up</small>';
         lg.querySelectorAll('i')[0].style.background = `linear-gradient(90deg, ${color(-1)}, ${color(0)})`;
         lg.querySelectorAll('i')[1].style.background = `linear-gradient(90deg, ${color(0)}, ${color(1)})`;

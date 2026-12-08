@@ -2,7 +2,6 @@
  * Calendar heatmap: year (rows) × month (columns), one grid per city.
  * Sequential single-hue colour (dark = low, bright = high), one shared scale across all cities
  * so the same colour means the same value everywhere. Hover or focus a cell for its value.
- * Course topic: comparison, sequential colour, temporal patterns (seasonality vs long-term change).
  */
 import { registerChart } from '../registry.js';
 import { MONTHS, monthGrid } from '../compare.js';
@@ -11,11 +10,9 @@ const opt = { scope: 'city' };
 
 registerChart({
   id: 'calendar',
-  group: 'comparison',
-  order: 40,
   wide: true,
   title: 'When in the year is the air worst, and is it shifting?',
-  question: 'Calendar heatmap, year × month, for the focus city or all eight cities on one shared colour scale.',
+  question: 'Calendar heatmap, year × month, for the selected city or all eight cities on one shared colour scale.',
   uses: ['var', 'city'],
   render(el, { d3, kit, rows, regions, state, varOf, regionOf, opts, setNote, setTable }) {
     const v = varOf(state.var), sc = kit.scaleOf(v), unit = kit.unitOf(v), focus = regionOf(state.city);
@@ -46,15 +43,15 @@ registerChart({
       const color = d3.scaleLinear().domain(stops).range(c.seq).interpolate(d3.interpolateLab).clamp(true);
       list.forEach((gr, k) => {
         const ox = multi ? (k % cols) * (pw + gap) : 0, oy = Math.floor(k / cols) * (ph + gap);
-        if (multi) svg.append('text').attr('class', 'lab-panel-title' + (gr.id === focus.id ? ' is-focus' : '')).attr('x', ox + lab).attr('y', oy + 13).text(gr.name);
+        if (multi) svg.append('text').attr('class', 'viz-panel-title' + (gr.id === focus.id ? ' is-focus' : '')).attr('x', ox + lab).attr('y', oy + 13).text(gr.name);
         const g = svg.append('g').attr('transform', `translate(${ox},${oy + titleH})`);
-        MONTHS.forEach((m, i) => { if (!multi || i % 3 === 0) g.append('text').attr('class', 'lab-cell-label').attr('x', lab + i * cw + cw / 2).attr('y', 12).attr('text-anchor', 'middle').text(multi ? m[0] + m.slice(1, 3) : m); });
-        years.forEach((y, i) => { if (!multi || i % 5 === 0 || i === years.length - 1) g.append('text').attr('class', 'lab-cell-label').attr('x', lab - 6).attr('y', top + i * ch + ch / 2 + 3.5).attr('text-anchor', 'end').text(y); });
+        MONTHS.forEach((m, i) => { if (!multi || i % 3 === 0) g.append('text').attr('class', 'viz-cell-label').attr('x', lab + i * cw + cw / 2).attr('y', 12).attr('text-anchor', 'middle').text(multi ? m[0] + m.slice(1, 3) : m); });
+        years.forEach((y, i) => { if (!multi || i % 5 === 0 || i === years.length - 1) g.append('text').attr('class', 'viz-cell-label').attr('x', lab - 6).attr('y', top + i * ch + ch / 2 + 3.5).attr('text-anchor', 'end').text(y); });
         g.append('g').selectAll('rect').data(gr.cells).join('rect')
           .attr('x', (d) => lab + (d.month - 1) * cw + 1).attr('y', (d) => top + years.indexOf(d.year) * ch + 1)
           .attr('width', Math.max(1, cw - 2)).attr('height', Math.max(1, ch - 2)).attr('rx', multi ? 1 : 2)
           .attr('fill', (d) => (Number.isFinite(d.value) ? color(d.value) : 'none')).attr('stroke', (d) => (Number.isFinite(d.value) ? 'none' : c.axis));
-        const hit = g.append('rect').attr('class', 'lab-hit').attr('x', lab).attr('y', top).attr('width', cw * 12).attr('height', ch * years.length);
+        const hit = g.append('rect').attr('class', 'viz-hit').attr('x', lab).attr('y', top).attr('width', cw * 12).attr('height', ch * years.length);
         if (!multi) hit.attr('tabindex', 0).attr('role', 'img').attr('aria-label', `${gr.name} heatmap; use the table below for exact values`);
         hit.on('pointermove', (e) => {
           const [px, py] = d3.pointer(e, g.node()), mi = Math.floor((px - lab) / cw), yi = Math.floor((py - top) / ch);
@@ -64,7 +61,7 @@ registerChart({
         }).on('pointerleave', kit.hideTip);
       });
       // sequential legend: gradient bar with min / max
-      const lg = document.createElement('div'); lg.className = 'lab-seq-legend';
+      const lg = document.createElement('div'); lg.className = 'viz-seq-legend';
       lg.innerHTML = `<span class="num">${kit.fmt(ext[0])}</span><i aria-hidden="true"></i><span class="num">${kit.fmt(ext[1])}</span><small></small>`;
       lg.querySelector('i').style.background = `linear-gradient(90deg, ${c.seq.join(', ')})`;
       lg.querySelector('small').textContent = `${v.name} (${unit}), same scale for all cities: brighter = higher`;

@@ -1,6 +1,6 @@
 /**
- * Data Visualization Lab: shared chart kit (D3 loader, frames, axes, tooltip, legends, formatting).
- * Every colour comes from CSS tokens (src/css/lab.css), so charts never hardcode hex.
+ * Insight charts: shared chart kit (D3 loader, frames, axes, tooltip, legends, formatting).
+ * Every colour comes from CSS tokens (src/css/insights.css), so charts never hardcode hex.
  */
 import { tok } from '../theme.js';
 
@@ -21,11 +21,11 @@ export function loadD3() {
 /* ---------- colour roles (read at draw time) ---------- */
 export const colors = () => ({
   text: tok('--text'), text2: tok('--text-2'), text3: tok('--text-3'), grid: tok('--grid'), axis: tok('--border-strong'), surface: tok('--bg-2'),
-  series: tok('--lab-series'), focus: tok('--lab-focus'), muted: tok('--lab-muted'), ref: tok('--lab-ref'),
-  season: [1, 2, 3, 4].map((i) => tok(`--lab-season-${i}`)),
-  divNeg: tok('--lab-div-neg'), divMid: tok('--lab-div-mid'), divPos: tok('--lab-div-pos'),
-  seq: [1, 2, 3, 4, 5, 6].map((i) => tok(`--lab-seq-${i}`)),
-  group: [1, 2, 3].map((i) => tok(`--lab-group-${i}`)),
+  series: tok('--viz-series'), focus: tok('--viz-focus'), muted: tok('--viz-muted'), ref: tok('--viz-ref'),
+  season: [1, 2, 3, 4].map((i) => tok(`--viz-season-${i}`)),
+  divNeg: tok('--viz-div-neg'), divMid: tok('--viz-div-mid'), divPos: tok('--viz-div-pos'),
+  seq: [1, 2, 3, 4, 5, 6].map((i) => tok(`--viz-seq-${i}`)),
+  group: [1, 2, 3].map((i) => tok(`--viz-group-${i}`)),
 });
 
 /** Season marker shapes: the secondary encoding that keeps seasons readable without colour. */
@@ -62,7 +62,7 @@ export function responsive(el, draw) {
 export function frame(d3, el, { width, height, margin, label }) {
   el.replaceChildren();
   const svg = d3.select(el).append('svg')
-    .attr('class', 'lab-svg').attr('width', width).attr('height', height).attr('viewBox', `0 0 ${width} ${height}`)
+    .attr('class', 'viz-svg').attr('width', width).attr('height', height).attr('viewBox', `0 0 ${width} ${height}`)
     .attr('role', 'img').attr('aria-label', label || '');
   const g = svg.append('g').attr('transform', `translate(${margin.l},${margin.t})`);
   return { svg, g, iw: width - margin.l - margin.r, ih: height - margin.t - margin.b };
@@ -70,15 +70,15 @@ export function frame(d3, el, { width, height, margin, label }) {
 
 /** Recessive axis: hairline domain, no tick marks on the value axis, mono tabular numbers. */
 export function axis(sel, gen, { grid = 0, keepDomain = true } = {}) {
-  sel.attr('class', 'lab-axis').call(gen);
+  sel.attr('class', 'viz-axis').call(gen);
   if (!keepDomain) sel.select('.domain').remove();
-  if (grid) sel.selectAll('.tick line').clone().attr('class', 'lab-grid').attr(grid.attr, grid.len);
+  if (grid) sel.selectAll('.tick line').clone().attr('class', 'viz-grid').attr(grid.attr, grid.len);
   return sel;
 }
 
 /** Axis title (text ink, never series colour). */
 export function axisTitle(g, text, { x, y, anchor = 'middle', rotate = false }) {
-  const t = g.append('text').attr('class', 'lab-axis-title').attr('text-anchor', anchor).text(text);
+  const t = g.append('text').attr('class', 'viz-axis-title').attr('text-anchor', anchor).text(text);
   if (rotate) t.attr('transform', `translate(${x},${y}) rotate(-90)`); else t.attr('x', x).attr('y', y);
   return t;
 }
@@ -88,7 +88,7 @@ let tipEl;
 function tipNode() {
   if (tipEl?.isConnected) return tipEl;
   tipEl = document.createElement('div');
-  tipEl.className = 'lab-tip'; tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true;
+  tipEl.className = 'viz-tip'; tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true;
   document.body.appendChild(tipEl);
   return tipEl;
 }
@@ -99,15 +99,15 @@ function tipNode() {
 export function showTip(pt, { title, rows = [], foot }) {
   const el = tipNode();
   el.replaceChildren();
-  if (title) { const h = document.createElement('div'); h.className = 'lab-tip-title'; h.textContent = title; el.appendChild(h); }
+  if (title) { const h = document.createElement('div'); h.className = 'viz-tip-title'; h.textContent = title; el.appendChild(h); }
   for (const r of rows) {
-    const row = document.createElement('div'); row.className = 'lab-tip-row' + (r.dim ? ' is-dim' : '');
-    if (r.color) { const k = document.createElement('i'); k.className = 'lab-tip-key'; k.style.setProperty('--c', r.color); row.appendChild(k); }
+    const row = document.createElement('div'); row.className = 'viz-tip-row' + (r.dim ? ' is-dim' : '');
+    if (r.color) { const k = document.createElement('i'); k.className = 'viz-tip-key'; k.style.setProperty('--c', r.color); row.appendChild(k); }
     const b = document.createElement('b'); b.textContent = r.value; row.appendChild(b);
     const s = document.createElement('span'); s.textContent = r.label; row.appendChild(s);
     el.appendChild(row);
   }
-  if (foot) { const f = document.createElement('div'); f.className = 'lab-tip-foot'; f.textContent = foot; el.appendChild(f); }
+  if (foot) { const f = document.createElement('div'); f.className = 'viz-tip-foot'; f.textContent = foot; el.appendChild(f); }
   el.hidden = false;
   const pad = 14, { innerWidth: W, innerHeight: H } = window, r = el.getBoundingClientRect();
   let x = pt.clientX + pad, y = pt.clientY + pad;
@@ -126,12 +126,12 @@ export function focusPoint(node) { const b = node.getBoundingClientRect(); retur
  * With onToggle, entries are buttons (aria-pressed) that isolate/restore a series.
  */
 export function legend(items, { onToggle, label = 'Legend' } = {}) {
-  const box = document.createElement('div'); box.className = 'lab-legend'; box.setAttribute('role', onToggle ? 'group' : 'list'); box.setAttribute('aria-label', label);
+  const box = document.createElement('div'); box.className = 'viz-legend'; box.setAttribute('role', onToggle ? 'group' : 'list'); box.setAttribute('aria-label', label);
   for (const it of items) {
     const e = document.createElement(onToggle ? 'button' : 'span');
-    e.className = 'lab-legend-item'; if (!onToggle) e.setAttribute('role', 'listitem');
+    e.className = 'viz-legend-item'; if (!onToggle) e.setAttribute('role', 'listitem');
     if (onToggle) { e.type = 'button'; e.setAttribute('aria-pressed', String(it.active !== false)); e.addEventListener('click', () => onToggle(it.id)); }
-    const k = document.createElement('i'); k.className = `lab-key lab-key-${it.mark || 'rect'}`; k.style.setProperty('--c', it.color); k.setAttribute('aria-hidden', 'true');
+    const k = document.createElement('i'); k.className = `viz-key viz-key-${it.mark || 'rect'}`; k.style.setProperty('--c', it.color); k.setAttribute('aria-hidden', 'true');
     const t = document.createElement('span'); t.textContent = it.label;
     e.append(k, t); box.appendChild(e);
   }
@@ -141,7 +141,7 @@ export function legend(items, { onToggle, label = 'Legend' } = {}) {
 /* ---------- small form controls for chart options ---------- */
 /** Segmented toggle (chips with aria-pressed). onChange(value). */
 export function segmented(label, options, value, onChange) {
-  const g = document.createElement('div'); g.className = 'lab-seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+  const g = document.createElement('div'); g.className = 'viz-seg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
   for (const [v, text] of options) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = text; b.dataset.v = v;
     b.setAttribute('aria-pressed', String(v === value));
@@ -152,10 +152,17 @@ export function segmented(label, options, value, onChange) {
 }
 /** Labelled <select>. options: [[value, text]]. */
 export function select(label, options, value, onChange) {
-  const l = document.createElement('label'); l.className = 'field lab-field';
+  const l = document.createElement('label'); l.className = 'field viz-field';
   const t = document.createElement('span'); t.textContent = label;
   const s = document.createElement('select');
   for (const [v, text] of options) { const o = document.createElement('option'); o.value = v; o.textContent = text; o.selected = v === value; s.appendChild(o); }
   s.addEventListener('change', () => onChange(s.value));
   l.append(t, s); return l;
+}
+
+/** Make chart marks act as buttons: click, Enter or Space calls fn(datum). */
+export function pickable(sel, fn) {
+  return sel.style('cursor', 'pointer')
+    .on('click', (e, d) => { hideTip(); fn(d); })
+    .on('keydown', (e, d) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hideTip(); fn(d); } });
 }

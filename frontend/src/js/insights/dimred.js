@@ -1,5 +1,5 @@
 /**
- * Phase 4 (similarity tab): loader and shared drawing helpers for the PCA and t-SNE charts.
+ * Similar-profiles maps: loader and shared drawing helpers for the PCA and t-SNE charts.
  * Data: data/dimred.json, built by scripts/build_dimred.py from data/processed/pk_city_monthly_clean.csv
  * (the same code the notebook notebooks/04_pca_tsne.ipynb runs). Nothing is computed or simulated in the browser
  * except medians for label placement.
@@ -21,10 +21,10 @@ export function loadDimred() {
  */
 export function withDimred(el, ctx, start) {
   let stop = null, dead = false;
-  el.innerHTML = '<div class="loading-row"><span class="orbit" aria-hidden="true"></span><span role="status">Loading PCA and t-SNE results…</span></div>';
+  el.innerHTML = '<div class="loading-row"><span class="orbit" aria-hidden="true"></span><span role="status">Loading the similarity map…</span></div>';
   loadDimred().then((data) => { if (!dead) stop = start(data); }).catch((e) => {
     console.error(e);
-    if (!dead) el.innerHTML = callout('<p>The PCA and t-SNE results (data/dimred.json) could not be loaded. Run <code>python scripts/build_dimred.py</code> and reload.</p>', 'error');
+    if (!dead) el.innerHTML = callout('<p>The similarity map could not be loaded. Reload the page to try again.</p>', 'error');
   });
   return () => { dead = true; stop?.(); };
 }
@@ -49,9 +49,9 @@ export function cityLabels(g, pts, px, py, { w = 78, h = 15 } = {}) {
     while (placed.some((q) => Math.abs(q.x - l.x) < w && Math.abs(q.y - l.y) < h)) l.y += h;
     placed.push(l);
   }
-  const sel = g.append('g').attr('class', 'lab-city-labels').attr('aria-hidden', 'true').selectAll('text').data(placed).join('text')
+  const sel = g.append('g').attr('class', 'viz-city-labels').attr('aria-hidden', 'true').selectAll('text').data(placed).join('text')
     .attr('x', (d) => d.x).attr('y', (d) => d.y).attr('dy', '0.35em').attr('text-anchor', 'middle').text((d) => d.name);
-  sel.clone(true).lower().attr('class', 'lab-halo');
+  sel.clone(true).lower().attr('class', 'viz-halo');
   return sel;
 }
 

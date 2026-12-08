@@ -2,7 +2,6 @@
  * Correlation heatmap of the four variables: all cities pooled, the focus city, or every city as small multiples.
  * Diverging colour centred on r = 0 (blue negative, grey zero, red positive); the value is printed in each cell.
  * "Remove the seasonal cycle" correlates seasonal anomalies, so shared winter/summer swings do not dominate.
- * Course topic: bivariate analysis, colour schemes.
  */
 import { registerChart } from '../registry.js';
 import { corrMatrix, seasonalAnomalies } from '../data.js';
@@ -13,8 +12,6 @@ let anomCache = null;
 
 registerChart({
   id: 'correlation',
-  group: 'bivariate',
-  order: 20,
   wide: true,
   title: 'Which variables move together?',
   question: 'Correlation heatmap, overall and per city. Colour is centred on r = 0: blue moves opposite, red moves together.',
@@ -22,8 +19,8 @@ registerChart({
   render(el, { d3, kit, rows, vars, regions, state, regionOf, opts, setNote, setTable }) {
     const ids = vars.map((v) => v.id), r = regionOf(state.city);
     const short = (id) => SHORT[id] || vars.find((v) => v.id === id)?.name || id;
-    const row = document.createElement('div'); row.className = 'lab-opts-row';
-    const anomBox = document.createElement('label'); anomBox.className = 'lab-check';
+    const row = document.createElement('div'); row.className = 'viz-opts-row';
+    const anomBox = document.createElement('label'); anomBox.className = 'viz-check';
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = opt.anomalies;
     const cbt = document.createElement('span'); cbt.textContent = 'Remove the seasonal cycle';
     anomBox.append(cb, cbt);
@@ -65,25 +62,25 @@ registerChart({
       panels.forEach((p, k) => {
         const ox = multi ? (k % cols) * (pw + gap) : (width - pw) / 2, oy = Math.floor(k / cols) * (ph + gap);
         const g = svg.append('g').attr('transform', `translate(${ox},${oy + titleH})`);
-        if (multi) svg.append('text').attr('class', 'lab-panel-title' + (p.id === r.id ? ' is-focus' : '')).attr('x', ox + lab).attr('y', oy + 14).text(p.name);
+        if (multi) svg.append('text').attr('class', 'viz-panel-title' + (p.id === r.id ? ' is-focus' : '')).attr('x', ox + lab).attr('y', oy + 14).text(p.name);
         const x = (id) => lab + ids.indexOf(id) * cell, y = (id) => ids.indexOf(id) * cell;
         const top = 20;   // column labels sit above the grid
-        ids.forEach((id) => g.append('text').attr('class', 'lab-cell-label').attr('x', lab - 6).attr('y', top + y(id) + cell / 2 + 4).attr('text-anchor', 'end').text(short(id)));
-        ids.forEach((id) => g.append('text').attr('class', 'lab-cell-label').attr('x', x(id) + cell / 2).attr('y', 13).attr('text-anchor', 'middle').text(short(id)));
+        ids.forEach((id) => g.append('text').attr('class', 'viz-cell-label').attr('x', lab - 6).attr('y', top + y(id) + cell / 2 + 4).attr('text-anchor', 'end').text(short(id)));
+        ids.forEach((id) => g.append('text').attr('class', 'viz-cell-label').attr('x', x(id) + cell / 2).attr('y', 13).attr('text-anchor', 'middle').text(short(id)));
         const gg = g.append('g').attr('transform', `translate(0,${top})`);
         const cells = gg.selectAll('g').data(p.m).join('g').attr('transform', (d) => `translate(${x(d.b)},${y(d.a)})`);
         cells.append('rect').attr('x', 1).attr('y', 1).attr('width', cell - 2).attr('height', cell - 2).attr('rx', 3)
           .attr('fill', (d) => (d.a === d.b ? c.surface : color(d.r))).attr('stroke', (d) => (d.a === d.b ? c.axis : 'none'));
-        if (cell >= 34) cells.append('text').attr('class', 'lab-cell-value').attr('x', cell / 2).attr('y', cell / 2 + 4).attr('text-anchor', 'middle')
+        if (cell >= 34) cells.append('text').attr('class', 'viz-cell-value').attr('x', cell / 2).attr('y', cell / 2 + 4).attr('text-anchor', 'middle')
           .attr('fill', (d) => (d.a === d.b ? c.text3 : c.text)).text((d) => (d.a === d.b ? '1' : kit.fmtR(d.r)));
-        cells.filter((d) => d.a !== d.b).append('rect').attr('class', 'lab-hit').attr('width', cell).attr('height', cell).attr('tabindex', multi ? -1 : 0)
+        cells.filter((d) => d.a !== d.b).append('rect').attr('class', 'viz-hit').attr('width', cell).attr('height', cell).attr('tabindex', multi ? -1 : 0)
           .attr('role', 'img').attr('aria-label', (d) => `${p.name}: ${short(d.a)} and ${short(d.b)}, r = ${kit.fmtR(d.r)}`)
           .on('pointerenter pointermove', (e, d) => tip(e, p, d)).on('pointerleave blur', kit.hideTip)
           .on('focus', function (e, d) { tip(kit.focusPoint(this), p, d); });
       });
 
       // diverging scale legend
-      const lg = document.createElement('div'); lg.className = 'lab-div-legend';
+      const lg = document.createElement('div'); lg.className = 'viz-div-legend';
       lg.innerHTML = '<span class="num">−1</span><i aria-hidden="true"></i><span class="num">0</span><i aria-hidden="true"></i><span class="num">+1</span><small>opposite · unrelated · together</small>';
       lg.querySelectorAll('i')[0].style.background = `linear-gradient(90deg, ${color(-1)}, ${color(0)})`;
       lg.querySelectorAll('i')[1].style.background = `linear-gradient(90deg, ${color(0)}, ${color(1)})`;

@@ -1,6 +1,5 @@
 /**
  * PCA scree plot: share of variance per component (bars) and running total (line), one % axis.
- * Course topic: dimensionality reduction (PCA).
  */
 import { registerChart } from '../registry.js';
 import { withDimred } from '../dimred.js';
@@ -9,8 +8,6 @@ const K = 10;
 
 registerChart({
   id: 'pca-scree',
-  group: 'similarity',
-  order: 10,
   title: 'How many dimensions does the data really have?',
   question: 'PCA scree plot: the share of variation each principal component explains, and the running total.',
   uses: [],
@@ -20,7 +17,7 @@ registerChart({
       const ev = data.pca.explained.slice(0, K), eig = data.pca.eigenvalues;
       const cum = d3.cumsum(ev), items = ev.map((e, i) => ({ i, pc: `PC${i + 1}`, e, cum: cum[i], eig: eig[i] }));
       const kaiser = eig.filter((x) => x > 1).length;
-      setNote(`<p><strong>PC1 explains ${kit.pct(ev[0])}</strong> of the variation between the ${data.meta.n} city-years and PC2 another ${kit.pct(ev[1])}, so the 2-D biplot below keeps <strong>${kit.pct(cum[1])}</strong>. The bars drop sharply after PC2 (the “elbow”): PC3 adds only ${kit.pct(ev[2])}. About ${kit.pct(1 - cum[1])} of the variation is not on the biplot. The dashed line is one feature's fair share (1/${data.meta.n_features}); the Kaiser rule (eigenvalue > 1) would keep ${kaiser} components.</p>`);
+      setNote(`<p><strong>PC1 explains ${kit.pct(ev[0])}</strong> of the variation between the ${data.meta.n} city-years and PC2 another ${kit.pct(ev[1])}, so the 2-D map keeps <strong>${kit.pct(cum[1])}</strong>. The bars drop sharply after PC2 (the “elbow”): PC3 adds only ${kit.pct(ev[2])}. About ${kit.pct(1 - cum[1])} of the variation is not on the biplot. The dashed line is one feature's fair share (1/${data.meta.n_features}); the Kaiser rule (eigenvalue > 1) would keep ${kaiser} components.</p>`);
       setTable({ caption: `PCA on ${data.meta.n} city-years × ${data.meta.n_features} standardized features`, columns: [
         { key: 'pc', label: 'Component' }, { key: 'e', label: 'Variance explained', num: 1 }, { key: 'cum', label: 'Cumulative', num: 1 }, { key: 'eig', label: 'Eigenvalue', num: 1 }],
       rows: items.map((d) => ({ pc: d.pc, e: `${(d.e * 100).toFixed(1)}%`, cum: `${(d.cum * 100).toFixed(1)}%`, eig: kit.fmt(d.eig, 2) })) });
@@ -36,7 +33,7 @@ registerChart({
         kit.axisTitle(g, 'Share of total variance', { x: -38, y: ih / 2, rotate: true });
 
         const fair = 1 / data.meta.n_features;
-        g.append('line').attr('class', 'lab-ref').attr('x1', 0).attr('x2', iw).attr('y1', y(fair)).attr('y2', y(fair)).attr('stroke', c.ref);
+        g.append('line').attr('class', 'viz-ref').attr('x1', 0).attr('x2', iw).attr('y1', y(fair)).attr('y2', y(fair)).attr('stroke', c.ref);
         // bars: rounded data end, square at the baseline
         const bw = x.bandwidth(), rr = Math.min(4, bw / 2);
         g.append('g').selectAll('path').data(items).join('path').attr('fill', c.series)
@@ -47,12 +44,12 @@ registerChart({
         g.append('g').selectAll('circle').data(items).join('circle').attr('cx', (d) => x(d.pc) + bw / 2).attr('cy', (d) => y(d.cum)).attr('r', 4)
           .attr('fill', c.text).attr('stroke', c.surface).attr('stroke-width', 2);
         // selective direct labels: the first two bars and the running total after PC2
-        items.slice(0, 2).forEach((d) => g.append('text').attr('class', 'lab-direct').attr('fill', c.surface).attr('x', x(d.pc) + bw / 2).attr('y', y(d.e) + 16).attr('text-anchor', 'middle').text(kit.pct(d.e)));
-        g.append('text').attr('class', 'lab-direct').attr('x', x('PC2') + bw / 2 + 10).attr('y', y(cum[1]) + 16).text(`${kit.pct(cum[1])} in 2-D`);
-        g.append('text').attr('class', 'lab-ref-label').attr('x', iw).attr('y', y(fair) - 5).attr('text-anchor', 'end').text('one feature’s share');
+        items.slice(0, 2).forEach((d) => g.append('text').attr('class', 'viz-direct').attr('fill', c.surface).attr('x', x(d.pc) + bw / 2).attr('y', y(d.e) + 16).attr('text-anchor', 'middle').text(kit.pct(d.e)));
+        g.append('text').attr('class', 'viz-direct').attr('x', x('PC2') + bw / 2 + 10).attr('y', y(cum[1]) + 16).text(`${kit.pct(cum[1])} in 2-D`);
+        g.append('text').attr('class', 'viz-ref-label').attr('x', iw).attr('y', y(fair) - 5).attr('text-anchor', 'end').text('one feature’s share');
 
         // hover: the whole column is the target
-        g.append('g').selectAll('rect').data(items).join('rect').attr('class', 'lab-hit').attr('x', (d) => x(d.pc) - (x.step() - bw) / 2).attr('width', x.step()).attr('height', ih)
+        g.append('g').selectAll('rect').data(items).join('rect').attr('class', 'viz-hit').attr('x', (d) => x(d.pc) - (x.step() - bw) / 2).attr('width', x.step()).attr('height', ih)
           .attr('tabindex', 0).attr('role', 'img').attr('aria-label', (d) => `${d.pc}: ${kit.pct(d.e)} of variance, ${kit.pct(d.cum)} cumulative`)
           .on('pointerenter pointermove', (e, d) => tip(e, d)).on('pointerleave blur', kit.hideTip)
           .on('focus', function (e, d) { tip(kit.focusPoint(this), d); });

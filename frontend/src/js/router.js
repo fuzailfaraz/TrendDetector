@@ -4,7 +4,7 @@
  */
 import { safeId } from './util.js';
 
-export const ROUTES = ['home', 'trends', 'explore', 'discover', 'pollution', 'compare', 'lab', 'data', 'about']; // explore/discover are legacy aliases that redirect to trends
+export const ROUTES = ['home', 'trends', 'explore', 'discover', 'pollution', 'compare', 'lab', 'data', 'about']; // explore/discover/lab are legacy aliases that redirect to the current pages
 const STORE_KEY = 'td:last-selection';
 
 export function parseHash(hash = '') {

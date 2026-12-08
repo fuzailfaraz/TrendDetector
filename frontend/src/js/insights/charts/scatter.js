@@ -1,7 +1,6 @@
 /**
  * Scatter plot of any two variables, coloured AND shaped by season, with an OLS line per season
  * and one for all months. Legend entries isolate a season.
- * Course topic: bivariate analysis.
  */
 import { registerChart } from '../registry.js';
 import { SEASONS, linreg, pearson } from '../data.js';
@@ -11,8 +10,6 @@ const PRESETS = [['rain_mm', 'pm25', 'Rain vs PM2.5'], ['aod', 'pm25', 'AOD vs P
 
 registerChart({
   id: 'scatter',
-  group: 'bivariate',
-  order: 10,
   wide: true,
   title: 'Does more rain mean cleaner air?',
   question: 'Scatter plot of two variables, one dot per month, coloured by season, with a least-squares line for each season.',
@@ -21,8 +18,8 @@ registerChart({
     const { d3, kit, rows, vars, state, varOf, regionOf, opts, setNote, setTable } = ctx;
     const r = regionOf(state.city);
     const varOpts = vars.map((v) => [v.id, v.name]);
-    const controls = document.createElement('div'); controls.className = 'lab-opts-row';
-    const presets = document.createElement('div'); presets.className = 'lab-seg'; presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Quick pairs');
+    const controls = document.createElement('div'); controls.className = 'viz-opts-row';
+    const presets = document.createElement('div'); presets.className = 'viz-seg'; presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Quick pairs');
     PRESETS.forEach(([xv, yv, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = label;
       b.setAttribute('aria-pressed', String(opt.x === xv && opt.y === yv)); b.addEventListener('click', () => { opt.x = xv; opt.y = yv; render(); }); presets.appendChild(b); });
     controls.append(
@@ -72,8 +69,8 @@ registerChart({
       // regression lines: per season (season colour) + all months (text ink)
       const seg = (fit, x0, x1) => [[x0, fit.predict(x0)], [x1, fit.predict(x1)]];
       const line = d3.line().x((p) => x(p[0])).y((p) => y(p[1]));
-      g.append('clipPath').attr('id', 'lab-scatter-clip').append('rect').attr('width', iw).attr('height', ih);
-      const lines = g.append('g').attr('clip-path', 'url(#lab-scatter-clip)');
+      g.append('clipPath').attr('id', 'viz-scatter-clip').append('rect').attr('width', iw).attr('height', ih);
+      const lines = g.append('g').attr('clip-path', 'url(#viz-scatter-clip)');
       fits.forEach((f) => { if (f.fit && visible(f.i)) lines.append('path').attr('d', line(seg(f.fit, f.xs[0], f.xs[1]))).attr('stroke', c.surface).attr('stroke-width', 5).attr('fill', 'none'); });
       fits.forEach((f) => { if (f.fit && visible(f.i)) lines.append('path').attr('d', line(seg(f.fit, f.xs[0], f.xs[1]))).attr('stroke', c.season[f.i]).attr('stroke-width', 2.5).attr('fill', 'none'); });
       lines.append('path').attr('d', line(seg(overall.fit, x.domain()[0], x.domain()[1]))).attr('stroke', c.text).attr('stroke-width', 1.5).attr('stroke-dasharray', '6 4').attr('fill', 'none');
@@ -82,7 +79,7 @@ registerChart({
       const shown = pts.filter((d) => visible(d.si));
       const del = d3.Delaunay.from(shown, (d) => x(d.x), (d) => y(d.y));
       const ring = g.append('circle').attr('r', 7).attr('fill', 'none').attr('stroke', c.text).attr('stroke-width', 2).style('display', 'none');
-      g.append('rect').attr('class', 'lab-hit').attr('width', iw).attr('height', ih)
+      g.append('rect').attr('class', 'viz-hit').attr('width', iw).attr('height', ih)
         .on('pointermove', (e) => { const [px, py] = d3.pointer(e), i = del.find(px, py), d = shown[i]; if (!d) return;
           if (Math.hypot(x(d.x) - px, y(d.y) - py) > 40) { ring.style('display', 'none'); return kit.hideTip(); }
           ring.attr('cx', x(d.x)).attr('cy', y(d.y)).style('display', null);
@@ -95,7 +92,7 @@ registerChart({
       el.appendChild(kit.legend([
         ...SEASONS.map((s, i) => ({ id: s.id, label: `${s.name} (${s.span})`, color: c.season[i], mark: kit.SEASON_SHAPE_NAMES[i], active: visible(i) })),
       ], { label: 'Seasons (click to hide or show)', onToggle: (id) => { if (opt.hidden.has(id)) opt.hidden.delete(id); else if (opt.hidden.size < SEASONS.length - 1) opt.hidden.add(id); draw(lastW); } }));
-      const key = document.createElement('p'); key.className = 'lab-legend-note'; key.innerHTML = '<i class="lab-key lab-key-dash" aria-hidden="true"></i> Dashed line: least-squares fit to all months shown';
+      const key = document.createElement('p'); key.className = 'viz-legend-note'; key.innerHTML = '<i class="viz-key viz-key-dash" aria-hidden="true"></i> Dashed line: least-squares fit to all months shown';
       el.appendChild(key);
     };
 

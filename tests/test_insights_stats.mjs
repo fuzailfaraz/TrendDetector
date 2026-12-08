@@ -1,10 +1,10 @@
-// Data Visualization Lab statistics, checked against NumPy/SciPy reference values
+// Insight-chart statistics, checked against NumPy/SciPy reference values
 // computed on the real Lahore series (numpy.quantile, scipy.stats.pearsonr/spearmanr/linregress).
-// Run: node tests/test_lab_stats.mjs
+// Run: node tests/test_insights_stats.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { tidyRows, boxStats, quantileSorted, kde, linspace, ecdf, shareAbove, pearson, spearman, linreg, corrMatrix, seasonalAnomalies, seasonOf, SEASONS } from '../frontend/src/js/lab/data.js';
-import { GROUPS, registerChart, chartsIn } from '../frontend/src/js/lab/registry.js';
+import { tidyRows, boxStats, quantileSorted, kde, linspace, ecdf, shareAbove, pearson, spearman, linreg, corrMatrix, seasonalAnomalies, seasonOf, SEASONS } from '../frontend/src/js/insights/data.js';
+import { registerChart, chartById } from '../frontend/src/js/insights/registry.js';
 
 const close = (a, b, tol = 1e-6, msg = '') => assert.ok(Math.abs(a - b) <= tol, `${msg} expected ${b}, got ${a}`);
 const series = JSON.parse(readFileSync(new URL('../frontend/data/series.json', import.meta.url)));
@@ -58,11 +58,9 @@ for (const city of ['lahore', 'quetta']) for (const mo of [1, 7]) {
   close(xs.reduce((s, x) => s + x, 0) / xs.length, 0, 1e-9, 'anomaly mean');
 }
 
-// registry: rejects unknown groups and sorts by order
-assert.throws(() => registerChart({ id: 'x', group: 'nope', render() {} }));
-assert.ok(GROUPS.length >= 2);
-registerChart({ id: 't2', group: 'univariate', order: 2, render() {} });
-registerChart({ id: 't1', group: 'univariate', order: 1, render() {} });
-assert.deepEqual(chartsIn('univariate').map((c) => c.id), ['t1', 't2']);
+// registry: requires render() and fills defaults
+assert.throws(() => registerChart({ id: 'x' }));   // render() is required
+registerChart({ id: 't1', render() {} });
+assert.deepEqual(chartById('t1').uses, ['var', 'city']);   // default: redraw on any page selection
 
-console.log('test_lab_stats: all checks passed');
+console.log('test_insights_stats: all checks passed');

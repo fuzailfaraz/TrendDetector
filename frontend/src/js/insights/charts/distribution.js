@@ -1,6 +1,5 @@
 /**
  * Box plot / violin plot of the selected variable, one per city, on a shared zero-based y-axis.
- * Course topic: univariate analysis (distribution, skew, outliers).
  */
 import { registerChart } from '../registry.js';
 import { boxStats, kde, linspace, silverman, WHO_PM25_ANNUAL } from '../data.js';
@@ -9,8 +8,6 @@ let mode = 'box';   // remembered while the page is open
 
 registerChart({
   id: 'distribution',
-  group: 'univariate',
-  order: 10,
   wide: true,
   title: 'How is each city’s monthly value spread?',
   question: 'Box and violin plots by city: centre, spread, skew and outliers of 240 monthly values.',
@@ -41,8 +38,8 @@ registerChart({
       // WHO annual guideline as a labelled reference (PM2.5 only)
       if (v.id === 'pm25') {
         const yy = y(WHO_PM25_ANNUAL);
-        g.append('line').attr('class', 'lab-ref').attr('x1', 0).attr('x2', iw).attr('y1', yy).attr('y2', yy).attr('stroke', c.ref);
-        g.append('text').attr('class', 'lab-ref-label').attr('x', iw).attr('y', yy - 6).attr('text-anchor', 'end').text(`WHO annual guideline ${WHO_PM25_ANNUAL} µg/m³`);
+        g.append('line').attr('class', 'viz-ref').attr('x1', 0).attr('x2', iw).attr('y1', yy).attr('y2', yy).attr('stroke', c.ref);
+        g.append('text').attr('class', 'viz-ref-label').attr('x', iw).attr('y', yy - 6).attr('text-anchor', 'end').text(`WHO annual guideline ${WHO_PM25_ANNUAL} µg/m³`);
       }
 
       const bw = x.bandwidth();
@@ -73,10 +70,10 @@ registerChart({
 
       // Direct label on the focus city: its median
       const f = byCity.find((d) => d.id === state.city);
-      if (f) g.append('text').attr('class', 'lab-direct').attr('x', x(f.id) + bw / 2).attr('y', y(f.s.max) - 8).attr('text-anchor', 'middle').text(`median ${kit.fmt(f.s.median)}`);
+      if (f) g.append('text').attr('class', 'viz-direct').attr('x', x(f.id) + bw / 2).attr('y', y(f.s.max) - 8).attr('text-anchor', 'middle').text(`median ${kit.fmt(f.s.median)}`);
 
       // Hover / focus: the whole city column is the hit target
-      groups.append('rect').attr('class', 'lab-hit').attr('x', -x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', 0).attr('height', ih)
+      groups.append('rect').attr('class', 'viz-hit').attr('x', -x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', 0).attr('height', ih)
         .attr('tabindex', 0).attr('role', 'img').attr('aria-label', (d) => `${d.name}: median ${kit.fmt(d.s.median)} ${unit}`)
         .on('pointerenter pointermove', (e, d) => tip(e, d)).on('pointerleave blur', kit.hideTip)
         .on('focus', function (e, d) { tip(kit.focusPoint(this), d); });

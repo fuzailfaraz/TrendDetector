@@ -1,5 +1,5 @@
 /**
- * Data Visualization Lab, Phase 3: shaping helpers for the multivariate and comparison charts.
+ * Insight charts: shaping helpers for the multi-variable and city-comparison charts.
  * Pure functions only (no DOM, no D3), so they run in Node tests too.
  * Everything is computed from the real monthly rows; nothing is simulated or interpolated.
  */
