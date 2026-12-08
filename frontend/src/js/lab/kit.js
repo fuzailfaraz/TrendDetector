@@ -24,6 +24,7 @@ export const colors = () => ({
   series: tok('--lab-series'), focus: tok('--lab-focus'), muted: tok('--lab-muted'), ref: tok('--lab-ref'),
   season: [1, 2, 3, 4].map((i) => tok(`--lab-season-${i}`)),
   divNeg: tok('--lab-div-neg'), divMid: tok('--lab-div-mid'), divPos: tok('--lab-div-pos'),
+  seq: [1, 2, 3, 4, 5, 6].map((i) => tok(`--lab-seq-${i}`)),
 });
 
 /** Season marker shapes: the secondary encoding that keeps seasons readable without colour. */
