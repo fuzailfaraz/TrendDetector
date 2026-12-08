@@ -168,11 +168,26 @@ class PollutionIndexView {
     this.root.querySelector('#pi-dips').innerHTML = c.dips.slice(0, 5).map(e => row(e, false)).join('') || '<small>None below threshold.</small>';
   }
 
+  /**
+   * Seasonal heatmap (Phase 5 redesign). Was: five air-quality category hues, then faded with an
+   * opacity ramp, so one cell carried two encodings and dark text sat on dark, faded cells.
+   * Now: one sequential amber ramp (dark = low, bright = high) mixed in OKLab between two tokens,
+   * a 0-to-max scale legend, cell ink chosen for 4.5:1 contrast, and real table markup, so the
+   * heatmap is its own data table for screen readers and keyboard users.
+   */
   renderHeat() {
     const names = this.data.ranking_latest.map(r => r.city);
-    this.root.querySelector('#pi-heat').innerHTML = `<div class="pi-heat-grid" role="img" aria-label="Average Pollution Index by city and calendar month"><span></span>${MONTHS.map(m => `<span class="pi-hm">${m}</span>`).join('')}
-      ${names.map(n => `<span class="pi-hn">${n}</span>` + this.data.cities[n].seasonal.map((v, i) =>
-        `<span class="pi-hc" title="${n}, ${MONTHS[i]}: ${v} (${this.catName(v)})" style="background:${this.color(v)};opacity:${0.35 + 0.65 * Math.min(v / 60, 1)}">${Math.round(v)}</span>`).join('')).join('')}</div>`;
+    const all = names.flatMap(n => this.data.cities[n].seasonal);
+    const hmax = Math.ceil(Math.max(...all) / 10) * 10;
+    const cell = (n, v, i) => {
+      const t = Math.max(0, Math.min(1, v / hmax));
+      return `<td class="pi-hc${t >= 0.475 ? ' is-light' : ''}" style="--t:${(t * 100).toFixed(1)}%" title="${esc(n)}, ${MONTHS[i]}: PI ${v} (${esc(this.catName(v))})">${Math.round(v)}</td>`;
+    };
+    this.root.querySelector('#pi-heat').innerHTML = `<table class="pi-heat-grid">
+      <caption class="sr-only">Average Pollution Index (0–100) by city and calendar month, ${names.length} cities, cities ordered by latest PI</caption>
+      <thead><tr><td></td>${MONTHS.map(m => `<th scope="col" class="pi-hm">${m}</th>`).join('')}</tr></thead>
+      <tbody>${names.map(n => `<tr><th scope="row" class="pi-hn">${esc(n)}</th>${this.data.cities[n].seasonal.map((v, i) => cell(n, v, i)).join('')}</tr>`).join('')}</tbody></table>
+      <div class="pi-heat-legend" aria-hidden="true"><span>0</span><i></i><span>${hmax}</span><small>Average PI for that calendar month over ${this.data.meta.period[0].slice(0, 4)}–${this.data.meta.period[1].slice(0, 4)}. Brighter = more polluted. One colour scale for every city, so cells compare across rows.</small></div>`;
   }
 
   geometry() {
@@ -224,7 +239,7 @@ class PollutionIndexView {
     const i = Math.max(0, Math.min(g.n - 1, Math.round(((e.clientX - rect.left - g.pad.l) / (g.w - g.pad.l - g.pad.r)) * (g.n - 1))));
     this.hover = i;
     const tip = this.root.querySelector('#pi-tip'), date = this.data.cities[this.focus].dates[i];
-    tip.innerHTML = `<b>${fmtDate(date)}</b>` + [...this.compare].map(n => { const v = this.data.cities[n].pi[i]; return `<div><i style="background:${this.color(v)}"></i>${n}: ${v.toFixed(1)}</div>`; }).join('');
+    tip.innerHTML = `<b>${fmtDate(date)}</b>` + [...this.compare].map(n => { const v = this.data.cities[n].pi[i]; return `<div><i style="background:${LINE_COLORS[this.names.indexOf(n)]}"></i>${n}: ${v.toFixed(1)} <small>${esc(this.catName(v))}</small></div>`; }).join('');
     tip.style.display = 'block';
     tip.style.left = Math.min(e.clientX - rect.left + 12, rect.width - 150) + 'px'; tip.style.top = '8px';
     this.draw();

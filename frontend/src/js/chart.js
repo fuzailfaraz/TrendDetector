@@ -10,6 +10,11 @@
  *   labels, rounded dark tooltip, observed / trend / baseline series colours.
  * - Motion (presentation only): lines draw in left to right (900ms), tooltip
  *   fades and scales from 0.96 (120ms). Skipped under prefers-reduced-motion.
+ * - Phase 5 (honesty + accessibility): solid zero baseline (a dashed rule reads
+ *   as a projection), the trend line carries a direct "per year" label, tick
+ *   labels adapt their precision, a hover crosshair, and keyboard parity: the
+ *   canvas is focusable, arrow keys step through months, and each step is
+ *   announced through a polite live region.
  */
 
 import { tok as T } from './theme.js';
@@ -34,6 +39,13 @@ export class TrendChart {
     this.drawStart = 0;      // draw-in animation clock
     this.tipStart = 0;       // tooltip fade clock
 
+    // Keyboard parity: focusable canvas + a visually hidden live region for the readout.
+    this.canvas.tabIndex = 0;
+    this.live = document.createElement('p');
+    this.live.className = 'sr-only';
+    this.live.setAttribute('aria-live', 'polite');
+    this.canvas.insertAdjacentElement('afterend', this.live);
+
     this._setupEvents();
     document.fonts?.ready.then(() => this.requestRender());   // redraw once the mono font is available
   }
@@ -47,7 +59,17 @@ export class TrendChart {
     this.useAnomalies = useAnomalies;
     this.hoverIndex = -1;
     this.drawStart = reduced() ? 0 : performance.now();
+    this._describe();
     this.requestRender();
+  }
+
+  /** Text alternative for the canvas: what is plotted, the period and the fitted slope. */
+  _describe() {
+    const pts = this.dataPoints;
+    if (!pts.length) { this.canvas.setAttribute('aria-label', 'No series selected'); return; }
+    const kind = this.useAnomalies ? 'Seasonal anomalies' : 'Observed monthly values';
+    const slope = this.olsResult ? `${fmtSigned(this.olsResult.slope_per_year / this.displayScale)} ${this.displayUnit} per year` : 'no fitted trend';
+    this.canvas.setAttribute('aria-label', `${kind}, ${pts[0].date.slice(0, 7)} to ${pts[pts.length - 1].date.slice(0, 7)}, ${pts.length} months. Fitted trend ${slope}. Focus the chart and use the arrow keys to read individual months; the yearly table below lists every value.`);
   }
 
   requestRender() {
@@ -134,8 +156,7 @@ export class TrendChart {
       if (zeroY >= padding.top && zeroY <= padding.top + plotHeight) {
         ctx.save();
         ctx.strokeStyle = T('--chart-base');
-        ctx.setLineDash([3, 3]);
-        ctx.lineWidth = 1.0;
+        ctx.lineWidth = 1.0;   // solid hairline: a dashed rule reads as a projection or threshold
         ctx.beginPath();
         ctx.moveTo(padding.left, zeroY);
         ctx.lineTo(padding.left + plotWidth, zeroY);
@@ -180,17 +201,17 @@ export class TrendChart {
     ctx.restore();
 
     // 2. Draw OLS Trend Line - crisp 2.4px
+    let fitEnd = null;
     if (this.olsResult && totalPts > 1) {
       const slope = this.olsResult.slope_per_year / scale;
-      const periodYears = 20.0;
-      
-      let firstYVal = this.olsResult.intercept / scale;
-      let lastYVal = (this.olsResult.intercept + this.olsResult.slope_per_year * periodYears) / scale;
-
-      if (this.useAnomalies) {
-        firstYVal = -(slope * (periodYears / 2.0));
-        lastYVal = (slope * (periodYears / 2.0));
-      }
+      // Phase 5 fix: evaluate the fitted line at the first and last month. stats.js fits against
+      // calendar-year time (e.g. 2005.04), so the intercept is the value at year 0. The old code
+      // drew intercept..intercept+20·slope, which put the raw-values trend line far off the plot,
+      // and assumed a line centred on zero for anomalies.
+      const tOf = (d) => +d.slice(0, 4) + (+d.slice(5, 7) - 0.5) / 12;
+      const at = (d) => (this.olsResult.intercept + this.olsResult.slope_per_year * tOf(d)) / scale;
+      const firstYVal = at(this.dataPoints[0].date);
+      const lastYVal = at(this.dataPoints[totalPts - 1].date);
 
       const y1 = getY(firstYVal);
       const y2 = getY(lastYVal);
@@ -204,8 +225,27 @@ export class TrendChart {
       ctx.lineTo(getX(totalPts - 1), y2);
       ctx.stroke();
       ctx.restore();
+      fitEnd = { x: getX(totalPts - 1), y: y2, slope };
     }
     ctx.restore();   // end draw-in clip
+
+    // Direct label on the trend line's end, in text ink (the line colour carries identity, not the text).
+    if (fitEnd && drawT >= 1) {
+      const label = `${fmtSigned(fitEnd.slope)} ${this.displayUnit}/yr`;
+      ctx.save();
+      ctx.font = `600 11px ${MONO()}`;
+      ctx.textAlign = 'right';
+      const above = fitEnd.y - padding.top > 24;
+      const ly = above ? fitEnd.y - 10 : fitEnd.y + 18;
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = T('--bg-2');
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(fitEnd.x - tw - 6, ly - 11, tw + 6, 15);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = T('--text');
+      ctx.fillText(label, fitEnd.x - 2, ly);
+      ctx.restore();
+    }
     if (drawT < 1) this.requestRender(); else this.drawStart = 0;
 
     // 3. Draw Hover Point & Flat Tooltip
@@ -218,6 +258,14 @@ export class TrendChart {
         const y = getY(val);
 
         const tipT = reduced() ? 1 : Math.min(1, (performance.now() - this.tipStart) / TIP_MS);
+        ctx.save();   // crosshair hairline
+        ctx.strokeStyle = T('--border-strong');
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padding.top);
+        ctx.lineTo(x, padding.top + plotHeight);
+        ctx.stroke();
+        ctx.restore();
         ctx.save();
         ctx.globalAlpha = tipT;
         ctx.fillStyle = T('--chart-fit');
@@ -243,10 +291,14 @@ export class TrendChart {
     ctx.font = `500 11px ${MONO()}`;
 
     // Horizontal grid lines
-    const steps = 4;
-    for (let i = 0; i <= steps; i++) {
-      const val = minY + (i / steps) * (maxY - minY);
-      const y = pad.top + h - (i / steps) * h;
+    // Round-number ticks (1, 2, 2.5 or 5 × 10^k) instead of five arbitrary splits of the range,
+    // so tick labels read as values and zero lands on a gridline when it is in range.
+    const raw = (maxY - minY) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const stepY = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || raw;
+    const digits = Math.max(0, -Math.floor(Math.log10(stepY)) + (stepY / mag === 2.5 ? 1 : 0));
+    for (let k = Math.ceil(minY / stepY); k * stepY <= maxY + stepY * 1e-9; k++) {
+      const val = k * stepY;
+      const y = pad.top + h - ((val - minY) / (maxY - minY)) * h;
 
       ctx.beginPath();
       ctx.moveTo(pad.left, y);
@@ -255,7 +307,7 @@ export class TrendChart {
 
       // Y-axis value label
       ctx.textAlign = "right";
-      ctx.fillText(val.toFixed(2), pad.left - 8, y + 3.5);
+      ctx.fillText(val.toFixed(digits), pad.left - 8, y + 3.5);
     }
 
     // Vertical Year Grid lines
@@ -379,5 +431,39 @@ export class TrendChart {
     window.addEventListener('resize', () => {
       this.requestRender();
     });
+
+    // Keyboard: arrows step one month, PageUp/PageDown a year, Home/End jump to the ends.
+    this.canvas.addEventListener('keydown', (e) => {
+      const n = this.dataPoints.length;
+      if (!n) return;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 12, PageDown: -12 }[e.key];
+      let i = this.hoverIndex < 0 ? n - 1 : this.hoverIndex;
+      if (step) i += step; else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = n - 1; else if (e.key === 'Escape') i = -1; else return;
+      e.preventDefault();
+      this._setHover(i < 0 ? -1 : Math.max(0, Math.min(n - 1, i)));
+    });
+    this.canvas.addEventListener('focus', () => { if (this.hoverIndex < 0 && this.dataPoints.length) this._setHover(this.dataPoints.length - 1); });
+    this.canvas.addEventListener('blur', () => this._setHover(-1));
   }
+
+  _setHover(i) {
+    if (i === this.hoverIndex) return;
+    if (this.hoverIndex === -1) this.tipStart = performance.now();
+    this.hoverIndex = i;
+    const pt = this.dataPoints[i];
+    if (pt) {
+      const sc = this.displayScale || 1;
+      const val = pt.value === null || pt.value === undefined || isNaN(pt.value) ? 'missing' : `${(pt.value / sc).toFixed(3)} ${this.displayUnit}`;
+      const an = pt.anomaly === null || pt.anomaly === undefined || isNaN(pt.anomaly) ? '' : `, anomaly ${fmtSigned(pt.anomaly / sc)}`;
+      this.live.textContent = `${pt.date.slice(0, 7)}: ${val}${an}`;
+    }
+    this.requestRender();
+  }
+}
+
+/** Signed number with adaptive precision and a true minus sign. */
+function fmtSigned(x) {
+  if (!Number.isFinite(x)) return '—';
+  const a = Math.abs(x), d = a >= 10 ? 1 : a >= 1 ? 2 : a >= 0.01 ? 3 : 4;
+  return (x > 0 ? '+' : x < 0 ? '−' : '') + a.toFixed(d);
 }

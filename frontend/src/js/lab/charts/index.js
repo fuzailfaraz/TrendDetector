@@ -7,3 +7,4 @@ import './histogram.js';
 import './ecdf.js';
 import './scatter.js';
 import './correlation.js';
+import './honest-window.js';   // Phase 5: adds the "Honest charts" tab

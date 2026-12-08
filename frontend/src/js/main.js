@@ -262,9 +262,10 @@ async function explorer(params, host) {
       <label class="check"><input type="checkbox" id="anom" ${anom ? 'checked' : ''}> Remove seasonal cycle</label></div>
     <section class="x-main stack" aria-live="polite"><div class="card result" id="result"></div>
       <div class="card chart-card"><div class="head" id="chart-head"></div><div class="chart-box"><canvas id="cv" role="img" aria-label="Monthly time series with trend line"></canvas></div>
-        <div class="legend"><span class="l-obs"><i></i>Observed</span><span class="l-fit"><i></i>Trend line</span><span class="l-base"><i class="dash"></i>Baseline</span></div>
+        <div class="legend"><span class="l-obs"><i></i>Observed</span><span class="l-fit"><i></i>Trend line (least squares)</span><span class="l-base" id="l-base"><i></i>Zero: the month's 20-year normal</span></div>
         <p id="chart-text" class="muted"></p>${disclosure('Show data table (yearly averages)', '<div class="scroll-x" id="year-table"></div>')}</div></section>
     <div class="x-map stack"><div class="map-frame skel" id="map" role="group" aria-label="City map"></div>
+      <div class="map-legend" aria-label="Map key"><span><i class="pin-key pin-key-sig" aria-hidden="true">↑</i>Significant trend (solid ring)</span><span><i class="pin-key pin-key-caution" aria-hidden="true">↑</i>Significant, interpret with caution (dashed ring)</span><span><i class="pin-key" aria-hidden="true">→</i>No significant trend (grey)</span><small>Arrow gives direction. Red = pollutant rising, green = falling; rainfall uses blue because more or less rain is neither good nor bad.</small></div>
       <div class="chips" id="city-list" role="group" aria-label="Cities"></div></div></div>`;
   const chart = new TrendChart($('#cv'));
   let cur, firstDraw = true;
@@ -272,6 +273,7 @@ async function explorer(params, host) {
     cur = analyze(sel.var, sel.city, anom);
     const { v, r, analysis: a, points } = cur, sc = v.display_scale || 1, du = v.display_unit || v.unit;
     chart.setData(points, a.ols, v.unit, anom, sc, du);
+    $('#l-base').hidden = !anom;   // the zero line is only drawn for anomalies
     const ols = a.ols, mk = a.mann_kendall, conf = stats.computeConfidenceMeter(240, 0.0, a.autocorrelation.r1);
     const rows = [
       [term('Slope (OLS)', 'Average change per year', 'Straight-line fit through the series'), `${sci(ols.slope_per_year)} ${ols.slope_unit}`],

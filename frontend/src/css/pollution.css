@@ -33,7 +33,8 @@
 #pi-canvas { width: 100%; height: 340px; display: block; }
 .pi-tip { display: none; position: absolute; pointer-events: none; background: var(--bg-1); border: 1px solid var(--border-strong); border-radius: var(--r-sm); box-shadow: var(--shadow-2); padding: var(--space-2) var(--space-3); font: 500 var(--fs-xs)/1.5 var(--font-mono); color: var(--text); z-index: 2; white-space: nowrap; animation: pop-menu 120ms var(--ease-out) both; }
 .pi-tip b { font-family: var(--font-body); font-weight: 600; }
-.pi-tip div { display: flex; align-items: center; }
+.pi-tip div { display: flex; align-items: center; gap: 4px; }
+.pi-tip small { color: var(--text-2); }
 .pi-note { font-size: var(--fs-xs); color: var(--text-2); margin: var(--space-3) 0 0; line-height: 1.5; max-width: none; }
 .pi-statrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
 @media (min-width: 640px) { .pi-statrow { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -47,10 +48,18 @@
 .pi-event b { font-weight: 600; }
 .pi-event .up { color: var(--trend-up); } .pi-event .down { color: var(--trend-down); }
 .pi-heat { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
-.pi-heat-grid { display: grid; grid-template-columns: 96px repeat(12, minmax(34px, 1fr)); gap: 3px; font-size: var(--fs-xs); min-width: 560px; }
-.pi-hm { text-align: center; color: var(--text-2); font: 500 var(--fs-xs) var(--font-mono); padding-bottom: var(--space-1); }
-.pi-hn { color: var(--text); align-self: center; font-weight: 500; }
-.pi-hc { text-align: center; padding: var(--space-2) 0; border-radius: 6px; color: var(--bg-0); font: 500 var(--fs-xs) var(--font-mono); font-variant-numeric: tabular-nums; }
+.pi-heat-grid { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: var(--fs-xs); }
+.pi-heat-grid thead td { width: 96px; }
+.pi-heat-grid tbody tr::before { display: none; }
+.pi-heat-grid th, .pi-heat-grid td { border: 0; background: none; position: static; }
+.pi-hm { text-align: center; color: var(--text-2); font: 500 var(--fs-xs) var(--font-mono); padding: 0 0 var(--space-1); text-transform: none; letter-spacing: 0; }
+.pi-hn { color: var(--text); text-align: left; font-weight: 500; padding: 0 var(--space-2) 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* one sequential ramp mixed in OKLab; --t is the cell's share of the scale maximum */
+.pi-heat-grid td.pi-hc { text-align: center; padding: var(--space-2) 0; border-radius: 4px; background: color-mix(in oklab, var(--heat-hi) var(--t), var(--heat-lo)); color: var(--heat-ink-on-dark); font: 500 var(--fs-xs) var(--font-mono); font-variant-numeric: tabular-nums; }
+.pi-heat-grid td.pi-hc.is-light { color: var(--heat-ink-on-light); }
+.pi-heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font: 500 var(--fs-xs) var(--font-mono); color: var(--text-2); }
+.pi-heat-legend i { width: 200px; height: 10px; border-radius: 2px; background: linear-gradient(in oklab to right, var(--heat-lo), var(--heat-hi)); }
+.pi-heat-legend small { flex-basis: 100%; font-family: var(--font-body); color: var(--text-3); }
 .pi-method, .pi-error { font-size: var(--fs-sm); line-height: 1.6; color: var(--text-2); background: var(--bg-1); border: 1px solid var(--border); border-left: 3px solid var(--info); border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: var(--space-4) var(--space-5); }
 .pi-method b { color: var(--text); }
 .pi-live { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--space-3); }

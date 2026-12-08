@@ -21,6 +21,13 @@
   --lab-div-neg: #2F6BD0;       /* r = −1 */
   --lab-div-mid: #353B4A;       /* r = 0, neutral grey */
   --lab-div-pos: #D04848;       /* r = +1 */
+
+  /* Phase 5 honest-window demo. Validated all-pairs on --bg-2 (dark): lightness band 0.48–0.70,
+     chroma, worst CVD ΔE 12.8 (deutan), normal-vision ΔE 19.4, all ≥ 3:1. Every line is also
+     direct-labelled with its slope. */
+  --lab-honest-window: #338CED; /* months inside the chosen window */
+  --lab-honest-wfit: #E76624;   /* window least-squares line */
+  --lab-honest-ffit: #00A888;   /* full-record least-squares line */
 }
 
 .lab-filters { display: grid; gap: var(--space-3) var(--gap); align-items: end; margin-bottom: var(--space-6); }
@@ -100,6 +107,13 @@ button.lab-legend-item[aria-pressed="false"] { opacity: 0.45; text-decoration: l
 .lab-table summary:hover { color: var(--text); }
 .lab-table[open] summary { margin-bottom: var(--space-2); }
 .lab-table caption { text-align: left; padding: var(--space-2) var(--space-3); font-size: var(--fs-xs); color: var(--text-3); }
+
+/* Phase 5: honest-window demo */
+.lab-panel-sub { fill: var(--text-3); font: 500 11px var(--font-body); }
+.lab-end-label { fill: var(--text); font: 600 11px var(--font-mono); font-variant-numeric: tabular-nums; }
+.lab-window-band { fill: var(--neutral-tint); }
+.lab-zero { stroke: var(--chart-base); stroke-width: 1; }
+.lab-cross { stroke: var(--border-strong); stroke-width: 1; pointer-events: none; }
 
 @media (forced-colors: active) {
   .lab-key, .lab-tip-key { forced-color-adjust: none; }
