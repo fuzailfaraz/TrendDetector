@@ -1,0 +1,15 @@
+check,passed,detail
+Column schema,True,"month, pm25, aod, rain_mm, no2, city, lat, lon"
+Exactly 8 expected cities,True,8 cities
+"Total records = 1,920",True,"1,920 rows"
+240 consecutive months per city (2005-01 .. 2024-12),True,240–240 months per city
+"No duplicate (city, month)",True,0 duplicates
+No null values,True,0 nulls
+No NaN / ±Inf in numeric columns,True,all finite
+Coordinates constant per city,True,lat/lon within 0.01° of city centre
+Coordinates inside Pakistan,True,"lat 24.86–34.01, lon 66.98–74.36"
+"pm25 within plausible range (0, 500)",True,"min 8.487, max 164.7"
+"aod within plausible range (0, 5)",True,"min 0.0493, max 1.09"
+"rain_mm within plausible range (0, 1500)",True,"min 0, max 490.3"
+"no2 within plausible range (0, 1e+17)",True,"min 4.413e+14, max 1.127e+16"
+Zero-rain months kept as genuine (expected 39),True,39 zero-rain months
